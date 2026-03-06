@@ -1,7 +1,7 @@
 ############################################################################
 # This file is part of LImA, a Library for Image Acquisition
 #
-# Copyright (C) : 2009-2011
+# Copyright (C) : 2009-2026
 # European Synchrotron Radiation Facility
 # BP 220, Grenoble 38043
 # FRANCE
@@ -50,7 +50,7 @@ from .SlsDetector import *
 
 class SlsDetectorEiger(SlsDetector):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaSlsDetectorEiger')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaSlsDetectorEiger')
 
 
 #------------------------------------------------------------------
@@ -79,7 +79,7 @@ class SlsDetectorEiger(SlsDetector):
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
         SlsDetector.init_device(self)
 
@@ -107,18 +107,18 @@ class SlsDetectorEiger(SlsDetector):
                 obj = self.model
         return self.getDevAttr(name, obj)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_all_trim_bits(self, attr):
         val_list = self.model.getAllTrimBitsList()
         deb.Return("val_list=%s" % val_list)
         attr.set_value(val_list)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_all_trim_bits(self, attr):
         for i, val in self.get_write_mod_idx_val_list(attr):
             self.model.setAllTrimBits(i, val)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def setTestTrimBitsPattern(self):
         settings_dir = self.cam.getCmd("settingspath")
         test_prefix = os.path.join(settings_dir, 'standard', 'eigernoise')
@@ -234,7 +234,7 @@ def get_control(config_fname, full_config_fname=None, apply_corrections=None,
     _Reconstruction = _SlsDetectorEiger.getReconstruction();
     _HwInter.setReconstruction(_Reconstruction)
 
-    _Control = Core.CtControl(_HwInter)
+    _Control = core.CtControl(_HwInter)
 
     set_slsdetector_objs(_Cam, _HwInter, _Control)
     return _Control 
