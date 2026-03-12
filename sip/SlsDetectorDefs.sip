@@ -87,8 +87,8 @@ typedef SimpleStat::Histogram CPP_MapType;
 			      ((t = PySequence_Fast(items[i], m)) != NULL));
 			if (!ok)
 				continue;
-			ok = (PyInt_Check(PySequence_Fast_GET_ITEM(t, 0)) &&
-			      PyInt_Check(PySequence_Fast_GET_ITEM(t, 1)));
+			ok = (PyLong_Check(PySequence_Fast_GET_ITEM(t, 0)) &&
+			      PyLong_Check(PySequence_Fast_GET_ITEM(t, 1)));
 			Py_DECREF(t);
 		}
 		Py_DECREF(fast);
@@ -104,8 +104,8 @@ typedef SimpleStat::Histogram CPP_MapType;
 		PyObject *t = PySequence_Fast(items[i], "Error");
 		PyObject *k = PySequence_Fast_GET_ITEM(t, 0);
 		PyObject *v = PySequence_Fast_GET_ITEM(t, 1);
-		CPP_KeyType cpp_key = CPP_KeyType(PyInt_AS_LONG(k));
-		CPP_ValueType cpp_value = CPP_ValueType(PyInt_AS_LONG(v));
+		CPP_KeyType cpp_key = CPP_KeyType(PyLong_AsLong(k));
+		CPP_ValueType cpp_value = CPP_ValueType(PyLong_AsLong(v));
 		CPP_MapType::value_type map_value(cpp_key, cpp_value);
 		cpp_map->insert(map_value);
 		Py_DECREF(t);
@@ -126,11 +126,11 @@ typedef SimpleStat::Histogram CPP_MapType;
 		PyObject *k, *v, *l = PyList_New(2);
 		if (l == NULL)
 			goto error;
-		k = PyInt_FromLong(it->first);
+		k = PyLong_FromLong(it->first);
 		if (k == NULL)
 			goto error_l;
 		PyList_SET_ITEM(l, 0, k);
-		v = PyInt_FromLong(it->second);
+		v = PyLong_FromLong(it->second);
 		if (v == NULL)
 			goto error_l;
 		PyList_SET_ITEM(l, 1, v);
