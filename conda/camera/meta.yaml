@@ -28,7 +28,7 @@ requirements:
     - git
     - cmake
     - ninja
-    - {{ compiler('cxx') }}
+    - gxx_linux-64 13.2.0  
   run:
     - python {{ python }}
     - {{ pin_compatible('lima-sip6', min_pin='x.x.x', max_pin='x') }}
