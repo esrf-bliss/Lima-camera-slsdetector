@@ -84,7 +84,7 @@ enum DACIndex {
 	Threshold   = slsDetectorDefs::VTHRESHOLD,
 };
 
-enum ADCIndex {
+enum TempIndex {
 	TempADC          = slsDetectorDefs::TEMPERATURE_ADC,
 	TempFPGA         = slsDetectorDefs::TEMPERATURE_FPGA,
 	TempFPGAExt      = slsDetectorDefs::TEMPERATURE_FPGAEXT,
@@ -117,7 +117,7 @@ typedef slsDetectorDefs::xy xy;
 std::ostream& operator <<(std::ostream& os, TrigMode trig_mode);
 std::ostream& operator <<(std::ostream& os, Settings settings);
 std::ostream& operator <<(std::ostream& os, DACIndex dac_idx);
-std::ostream& operator <<(std::ostream& os, ADCIndex adc_idx);
+std::ostream& operator <<(std::ostream& os, TempIndex temp_idx);
 std::ostream& operator <<(std::ostream& os, ClockDiv clock_div);
 std::ostream& operator <<(std::ostream& os, DetStatus status);
 

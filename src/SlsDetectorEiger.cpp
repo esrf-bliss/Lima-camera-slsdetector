@@ -287,8 +287,8 @@ void Eiger::getDACInfo(NameList& name_list, IntList& idx_list,
 	}
 }
 
-void Eiger::getADCInfo(NameList& name_list, IntList& idx_list,
-		       FloatList& factor_list, FloatList& min_val_list)
+void Eiger::getTempInfo(NameList& name_list, IntList& idx_list,
+			FloatList& factor_list, FloatList& min_val_list)
 {
 	DEB_MEMBER_FUNCT();
 
@@ -296,10 +296,10 @@ void Eiger::getADCInfo(NameList& name_list, IntList& idx_list,
 
 #define EIGER_TEMP(x)			{x, EIGER_TEMP_FACTOR, 0}
 
-	static struct ADCData {
-		ADCIndex idx;
+	static struct TempData {
+		TempIndex idx;
 		double factor, min_val;
-	} EigerADCList[] = {
+	} EigerTempList[] = {
 		EIGER_TEMP(TempFPGA),
 		EIGER_TEMP(TempFPGAExt),
 		EIGER_TEMP(Temp10GE),
@@ -309,13 +309,13 @@ void Eiger::getADCInfo(NameList& name_list, IntList& idx_list,
 		EIGER_TEMP(TempFPGAFL),
 		EIGER_TEMP(TempFPGAFR),
 	};
-	const unsigned int size = C_LIST_SIZE(EigerADCList);
+	const unsigned int size = C_LIST_SIZE(EigerTempList);
 
 	name_list.resize(size);
 	idx_list.resize(size);
 	factor_list.resize(size);
 	min_val_list.resize(size);
-	struct ADCData *data = EigerADCList;
+	struct TempData *data = EigerTempList;
 	for (unsigned int i = 0; i < size; ++i, ++data) {
 		ostringstream os;
 		os << data->idx;

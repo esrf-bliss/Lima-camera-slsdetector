@@ -163,10 +163,10 @@ class Jungfrau : public SlsDetector::Model
 	virtual void getDACInfo(std::vector<std::string>& name_list /Out/,
 				std::vector<int>& idx_list /Out/, 
 				std::vector<int>& milli_volt_list /Out/);
-	virtual void getADCInfo(std::vector<std::string>& name_list /Out/,
-				std::vector<int>& idx_list /Out/,
-				std::vector<double>& factor_list /Out/,
-				std::vector<double>& min_val_list /Out/);
+	virtual void getTempInfo(std::vector<std::string>& name_list /Out/, 
+				 std::vector<int>& idx_list /Out/,
+				 std::vector<double>& factor_list /Out/,
+				 std::vector<double>& min_val_list /Out/);
 
 	virtual void getTimeRanges(SlsDetector::TimeRanges& time_ranges /Out/);
 

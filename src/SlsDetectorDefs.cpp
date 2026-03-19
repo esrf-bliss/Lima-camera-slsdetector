@@ -82,10 +82,10 @@ ostream& lima::SlsDetector::Defs::operator <<(ostream& os, DACIndex dac_idx)
 	return os << name;
 }
 
-ostream& lima::SlsDetector::Defs::operator <<(ostream& os, ADCIndex adc_idx)
+ostream& lima::SlsDetector::Defs::operator <<(ostream& os, TempIndex temp_idx)
 {
 	const char *name = "Unknown";
-	switch (adc_idx) {
+	switch (temp_idx) {
 	case TempADC:          name = "TempADC";          break;
 	case TempFPGA:         name = "TempFPGA";         break;
 	case TempFPGAExt:      name = "TempFPGAExt";      break;

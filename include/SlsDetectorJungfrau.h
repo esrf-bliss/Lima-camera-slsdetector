@@ -215,9 +215,9 @@ class Jungfrau : public Model
 
 	virtual void getDACInfo(NameList& name_list, IntList& idx_list,
 				IntList& milli_volt_list);
-	virtual void getADCInfo(NameList& name_list, IntList& idx_list,
-				FloatList& factor_list, 
-				FloatList& min_val_list);
+	virtual void getTempInfo(NameList& name_list, IntList& idx_list,
+				 FloatList& factor_list, 
+				 FloatList& min_val_list);
 
 	virtual void getTimeRanges(TimeRanges& time_ranges);
 

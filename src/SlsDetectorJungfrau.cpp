@@ -841,7 +841,7 @@ void Jungfrau::getPixelSize(double& x_size, double& y_size)
 }
 
 void Jungfrau::getDACInfo(NameList& name_list, IntList& idx_list,
-		       IntList& milli_volt_list)
+			  IntList& milli_volt_list)
 {
 	DEB_MEMBER_FUNCT();
 
@@ -852,7 +852,6 @@ void Jungfrau::getDACInfo(NameList& name_list, IntList& idx_list,
 		DACIndex idx;
 		int milli_volt;
 	} JungfrauDACList[] = {
-		JUNGFRAU_DAC(Threshold),
 	};
 	const unsigned int size = C_LIST_SIZE(JungfrauDACList);
 
@@ -870,35 +869,29 @@ void Jungfrau::getDACInfo(NameList& name_list, IntList& idx_list,
 	}
 }
 
-void Jungfrau::getADCInfo(NameList& name_list, IntList& idx_list,
-		       FloatList& factor_list, FloatList& min_val_list)
+void Jungfrau::getTempInfo(NameList& name_list, IntList& idx_list,
+			   FloatList& factor_list, FloatList& min_val_list)
 {
 	DEB_MEMBER_FUNCT();
 
-#define JUNGFRAU_TEMP_FACTOR		(1 / 1000.0)
+#define JUNGFRAU_TEMP_FACTOR		1
 
 #define JUNGFRAU_TEMP(x)			{x, JUNGFRAU_TEMP_FACTOR, 0}
 
-	static struct ADCData {
-		ADCIndex idx;
+	static struct TempData {
+		TempIndex idx;
 		double factor, min_val;
-	} JungfrauADCList[] = {
+	} JungfrauTempList[] = {
 		JUNGFRAU_TEMP(TempFPGA),
-		JUNGFRAU_TEMP(TempFPGAExt),
-		JUNGFRAU_TEMP(Temp10GE),
-		JUNGFRAU_TEMP(TempDCDC),
-		JUNGFRAU_TEMP(TempSODL),
-		JUNGFRAU_TEMP(TempSODR),
-		JUNGFRAU_TEMP(TempFPGAFL),
-		JUNGFRAU_TEMP(TempFPGAFR),
+		JUNGFRAU_TEMP(TempADC),
 	};
-	const unsigned int size = C_LIST_SIZE(JungfrauADCList);
+	const unsigned int size = C_LIST_SIZE(JungfrauTempList);
 
 	name_list.resize(size);
 	idx_list.resize(size);
 	factor_list.resize(size);
 	min_val_list.resize(size);
-	struct ADCData *data = JungfrauADCList;
+	struct TempData *data = JungfrauTempList;
 	for (unsigned int i = 0; i < size; ++i, ++data) {
 		ostringstream os;
 		os << data->idx;

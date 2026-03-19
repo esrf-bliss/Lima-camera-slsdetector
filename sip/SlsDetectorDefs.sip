@@ -204,7 +204,7 @@ enum DACIndex {
 	Threshold   = VTHRESHOLD,
 };
 
-enum ADCIndex {
+enum TempIndex {
 	TempADC          = TEMPERATURE_ADC,
 	TempFPGA         = TEMPERATURE_FPGA,
 	TempFPGAExt      = TEMPERATURE_FPGAEXT,

@@ -50,7 +50,7 @@ public:
 	typedef Defs::TrigMode TrigMode;
 	typedef Defs::Settings Settings;
 	typedef Defs::DACIndex DACIndex;
-	typedef Defs::ADCIndex ADCIndex;
+	typedef Defs::TempIndex TempIndex;
 	typedef Defs::DetStatus DetStatus;
 
 	Camera(std::string config_fname, int det_id = 0);
@@ -128,8 +128,8 @@ public:
 	void getDACList(DACIndex dac_idx, IntList& val_list,
 			bool milli_volt = false);
 
-	void getADC(int mod_idx, ADCIndex adc_idx, int& val);
-	void getADCList(ADCIndex adc_idx, IntList& val_list);
+	void getTemp(int mod_idx, TempIndex temp_idx, int& val);
+	void getTempList(TempIndex temp_idx, IntList& val_list);
 
 	void setSettings(Settings  settings);
 	void getSettings(Settings& settings);

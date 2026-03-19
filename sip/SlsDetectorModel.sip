@@ -54,10 +54,10 @@ public:
 	virtual void getDACInfo(std::vector<std::string>& name_list /Out/, 
 				std::vector<int>& idx_list /Out/, 
 				std::vector<int>& milli_volt_list /Out/) = 0;
-	virtual void getADCInfo(std::vector<std::string>& name_list /Out/, 
-				std::vector<int>& idx_list /Out/,
-				std::vector<double>& factor_list /Out/,
-				std::vector<double>& min_val_list /Out/) = 0;
+	virtual void getTempInfo(std::vector<std::string>& name_list /Out/, 
+				 std::vector<int>& idx_list /Out/,
+				 std::vector<double>& factor_list /Out/,
+				 std::vector<double>& min_val_list /Out/) = 0;
 
 	virtual void getTimeRanges(SlsDetector::TimeRanges& 
 		     		   time_ranges /Out/) = 0;
