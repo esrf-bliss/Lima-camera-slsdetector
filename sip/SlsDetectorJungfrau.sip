@@ -213,10 +213,10 @@ class Jungfrau : public SlsDetector::Model
 	void setStorageCellDelay(double  sc_delay);
 	void getStorageCellDelay(double& sc_delay /Out/);
 
-	void setCorrThresholdActive(bool  thres_active);
-	void getCorrThresholdActive(bool& thres_active /Out/);
-	void setCorrThresholdAdus(double  thres_adus);
-	void getCorrThresholdAdus(double& thres_adus /Out/);
+	void setFilterThresholdActive(bool  thres_active);
+	void getFilterThresholdActive(bool& thres_active /Out/);
+	void setFilterThresholdAdus(double  thres_adus);
+	void getFilterThresholdAdus(double& thres_adus /Out/);
 
 	void setDelayAfterTrigger(double  trig_delay);
 	void getDelayAfterTrigger(double& trig_delay /Out/);

@@ -275,13 +275,13 @@ class Jungfrau : public Model
 	void setStorageCellDelay(double  sc_delay);
 	void getStorageCellDelay(double& sc_delay);
 
-	void setCorrThresholdActive(bool  thres_active)
+	void setFilterThresholdActive(bool  thres_active)
 	{ m_gain_ped_img_proc->m_gain_ped.setThresholdActive(thres_active); }
-	void getCorrThresholdActive(bool& thres_active)
+	void getFilterThresholdActive(bool& thres_active)
 	{ m_gain_ped_img_proc->m_gain_ped.getThresholdActive(thres_active); }
-	void setCorrThresholdAdus(double  thres_adus)
+	void setFilterThresholdAdus(double  thres_adus)
 	{ m_gain_ped_img_proc->m_gain_ped.setThresholdAdus(thres_adus); }
-	void getCorrThresholdAdus(double& thres_adus)
+	void getFilterThresholdAdus(double& thres_adus)
 	{ m_gain_ped_img_proc->m_gain_ped.getThresholdAdus(thres_adus); }
 
 	void setDelayAfterTrigger(double  trig_delay);

@@ -66,8 +66,8 @@ class SlsDetectorJungfrau(SlsDetector):
                   'storage_cell_delay',
                   'gain_ped_calib_curr_storage_cell',
                   'ave_curr_storage_cell',
-                  'corr_threshold_active',
-                  'corr_threshold_adus',
+                  'filter_threshold_active',
+                  'filter_threshold_adus',
                   'delay_after_trigger',
     ]
 
@@ -508,11 +508,11 @@ class SlsDetectorJungfrauClass(SlsDetectorClass):
         [[PyTango.DevDouble,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
-        'corr_threshold_active':
+        'filter_threshold_active':
         [[PyTango.DevBoolean,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
-        'corr_threshold_adus':
+        'filter_threshold_adus':
         [[PyTango.DevDouble,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
