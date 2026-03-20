@@ -256,8 +256,11 @@ class SlsDetectorJungfrau(SlsDetector):
 
     @Core.DEB_MEMBER_FUNCT
     def read_gain_ped_proc_map(self, attr, map_type):
-        proc_data, frame = self.getGainPedProcMap(map_type)
-        data = proc_data.buffer
+        try:
+            proc_data, frame = self.getGainPedProcMap(map_type)
+            data = proc_data.buffer
+        except:
+            data, frame = [], -1
         deb.Return("frame=%s, data=%s" % (frame, data))
         attr.set_value(data)
 
