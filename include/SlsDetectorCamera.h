@@ -131,6 +131,9 @@ public:
 	void getTemp(int mod_idx, TempIndex temp_idx, int& val);
 	void getTempList(TempIndex temp_idx, IntList& val_list);
 
+	void setHighVoltage(int  hvolt);
+	void getHighVoltage(int& hvolt);
+
 	void setSettings(Settings  settings);
 	void getSettings(Settings& settings);
 

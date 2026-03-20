@@ -1348,6 +1348,22 @@ void Camera::getTempList(TempIndex temp_idx, IntList& val_list)
 		getTemp(i, temp_idx, val_list[i]);
 }
 
+void Camera::setHighVoltage(int hvolt)
+{
+	DEB_MEMBER_FUNCT();
+	DEB_PARAM() << DEB_VAR1(hvolt);
+	DEB_ALWAYS() << "Setting high voltage (" << DEB_VAR1(hvolt) << ") ...";
+	EXC_CHECK(m_det->setHighVoltage(hvolt));
+}
+
+void Camera::getHighVoltage(int& hvolt)
+{
+	DEB_MEMBER_FUNCT();
+	Positions pos = Idx2Pos(0);
+	EXC_CHECK(hvolt = m_det->getHighVoltage(pos).front());
+	DEB_RETURN() << DEB_VAR1(hvolt);
+}
+
 void Camera::setSettings(Settings settings)
 {
 	DEB_MEMBER_FUNCT();

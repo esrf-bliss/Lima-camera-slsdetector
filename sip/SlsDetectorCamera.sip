@@ -96,6 +96,9 @@ public:
 	void getTempList(SlsDetector::Defs::TempIndex temp_idx,
 		         std::vector<int>& val_list /Out/);
 
+	void setHighVoltage(int  hvolt);
+	void getHighVoltage(int& hvolt /Out/);
+
 	void setSettings(SlsDetector::Defs::Settings  settings);
 	void getSettings(SlsDetector::Defs::Settings& settings /Out/);
 

@@ -90,9 +90,6 @@ class Eiger : public Model
 	void getAllTrimBits(int mod_idx, int& val);
 	void getAllTrimBitsList(IntList& val_list);
 
-	void setHighVoltage(int  hvolt);
-	void getHighVoltage(int& hvolt);
-
 	void setThresholdEnergy(int  thres);
 	void getThresholdEnergy(int& thres);
 

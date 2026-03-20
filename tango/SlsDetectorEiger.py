@@ -60,7 +60,6 @@ class SlsDetectorEiger(SlsDetector):
     ModelAttrs = ['apply_corrections',
                   'signed_image_mode',
                   'parallel_mode',
-                  'high_voltage',
                   'clock_div',
                   'fixed_clock_div',
                   'threshold_energy',
@@ -85,7 +84,7 @@ class SlsDetectorEiger(SlsDetector):
         SlsDetector.init_device(self)
 
         if self.high_voltage > 0:
-            self.model.setHighVoltage(self.high_voltage)
+            self.cam.setHighVoltage(self.high_voltage)
         if self.fixed_clock_div > 0:
             self.model.setFixedClockDiv(self.fixed_clock_div)
         if self.threshold_energy > 0:
@@ -176,10 +175,6 @@ class SlsDetectorEigerClass(SlsDetectorClass):
         [[PyTango.DevLong,
           PyTango.SPECTRUM,
           PyTango.READ_WRITE, 64]],
-        'high_voltage':
-        [[PyTango.DevLong,
-          PyTango.SCALAR,
-          PyTango.READ_WRITE]],
         'clock_div':
         [[PyTango.DevString,
           PyTango.SCALAR,

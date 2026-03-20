@@ -630,22 +630,6 @@ void Eiger::getAllTrimBitsList(IntList& val_list)
 		getAllTrimBits(i, val_list[i]);
 }
 
-void Eiger::setHighVoltage(int hvolt)
-{
-	DEB_MEMBER_FUNCT();
-	DEB_PARAM() << DEB_VAR1(hvolt);
-	DEB_ALWAYS() << "Setting high voltage (" << DEB_VAR1(hvolt) << ") ...";
-	EXC_CHECK(m_det->setHighVoltage(hvolt));
-}
-
-void Eiger::getHighVoltage(int& hvolt)
-{
-	DEB_MEMBER_FUNCT();
-	Positions pos = Idx2Pos(0);
-	EXC_CHECK(hvolt = m_det->getHighVoltage(pos).front());
-	DEB_RETURN() << DEB_VAR1(hvolt);
-}
-
 void Eiger::setThresholdEnergy(int thres)
 {
 	DEB_MEMBER_FUNCT();

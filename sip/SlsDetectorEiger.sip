@@ -79,9 +79,6 @@ class Eiger : public SlsDetector::Model
 	void getAllTrimBits(int mod_idx, int& val /Out/);
 	void getAllTrimBitsList(std::vector<int>& val_list /Out/);
 
-	void setHighVoltage(int  hvolt);
-	void getHighVoltage(int& hvolt /Out/);
-
 	void setThresholdEnergy(int  thres);
 	void getThresholdEnergy(int& thres /Out/);
 
