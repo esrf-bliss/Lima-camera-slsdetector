@@ -144,6 +144,9 @@ public:
 	void startAcq();
 	void stopAcq();
 
+	void onProcessingFinished()
+	{ m_model->onProcessingFinished(); }
+
 	void triggerFrame();
 
 	void registerTimeRangesChangedCallback(TimeRangesChangedCallback& cb);

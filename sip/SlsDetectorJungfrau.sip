@@ -236,6 +236,11 @@ class Jungfrau : public SlsDetector::Model
 	virtual void prepareAcq();
 	virtual void startAcq();
 	virtual void stopAcq();
+
+	virtual void onProcessingFinished();
+
+ private:
+	Jungfrau(const SlsDetector::Jungfrau& o);
 };
 
 }; // namespace SlsDetector

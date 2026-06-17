@@ -1748,6 +1748,8 @@ void GlobalCPUAffinityMgr::limaFinished()
 {
 	DEB_MEMBER_FUNCT();
 
+	m_cam->onProcessingFinished();
+
 	AutoMutex l = lock();
 	if (m_state == Acquiring)
 		m_state = Ready;

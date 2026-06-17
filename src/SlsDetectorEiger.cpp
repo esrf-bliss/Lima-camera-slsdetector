@@ -712,6 +712,11 @@ void Eiger::stopAcq()
 	DEB_MEMBER_FUNCT();
 }
 
+void Eiger::onProcessingFinished()
+{
+	DEB_MEMBER_FUNCT();
+}
+
 Eiger::CorrBase *Eiger::createChipBorderCorr(ImageType image_type)
 {
 	DEB_MEMBER_FUNCT();

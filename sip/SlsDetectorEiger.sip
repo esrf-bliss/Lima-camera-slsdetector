@@ -105,6 +105,8 @@ class Eiger : public SlsDetector::Model
 	virtual void prepareAcq();
 	virtual void startAcq();
 	virtual void stopAcq();
+
+	virtual void onProcessingFinished();
 };
 
 }; // namespace SlsDetector

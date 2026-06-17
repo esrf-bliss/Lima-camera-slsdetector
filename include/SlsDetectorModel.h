@@ -109,6 +109,8 @@ class Model
 	virtual void startAcq() = 0;
 	virtual void stopAcq() = 0;
 
+	virtual void onProcessingFinished() = 0;
+
 	BufferMgr *getBuffer();
 
  private:

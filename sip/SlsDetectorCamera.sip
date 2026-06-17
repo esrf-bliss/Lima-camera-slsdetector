@@ -109,6 +109,8 @@ public:
 	void startAcq();
 	void stopAcq();
 
+	void onProcessingFinished();
+
 	void triggerFrame();
 
 	void getStats(SlsDetector::Stats& stats /Out/, int recv_idx=-1);

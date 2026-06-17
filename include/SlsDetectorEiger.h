@@ -123,6 +123,8 @@ class Eiger : public Model
 	virtual void startAcq();
 	virtual void stopAcq();
 
+	virtual void onProcessingFinished();
+
  private:
 	friend class CorrBase;
 

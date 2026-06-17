@@ -678,7 +678,10 @@ Data Jungfrau::ModelReconstruction::processModel(Data& data, const FrameMetadata
 	Data raw = m_jungfrau->getRawData(data);
 	DEB_TRACE() << DEB_VAR1(raw);
 	GainPed& gain_ped = m_jungfrau->m_gain_ped_img_proc->m_gain_ped;
+	Timestamp t0 = Timestamp::now();
 	gain_ped.processFrame(raw, ret, md);
+	double elapsed = Timestamp::now() - t0;
+	m_jungfrau->m_gain_ped_proc_time_stat.add(elapsed * 1e6);
 	DEB_TRACE() << DEB_VAR1(ret);
 
 	for (it = img_proc_list.begin(); it != end; ++it)
@@ -1013,6 +1016,8 @@ void Jungfrau::prepareAcq()
 	ImgProcList::iterator pit, pend = m_img_proc_list.end();
 	for (pit = m_img_proc_list.begin(); pit != pend; ++pit)
 		(*pit)->prepareAcq();
+
+	m_gain_ped_proc_time_stat.reset();
 }
 
 void Jungfrau::startAcq()
@@ -1023,6 +1028,14 @@ void Jungfrau::startAcq()
 void Jungfrau::stopAcq()
 {
 	DEB_MEMBER_FUNCT();
+}
+
+void Jungfrau::onProcessingFinished()
+{
+	DEB_MEMBER_FUNCT();
+
+	if (m_gain_ped_proc_time_stat.n() > 0)
+		DEB_ALWAYS() << DEB_VAR1(m_gain_ped_proc_time_stat);
 }
 
 bool Jungfrau::isXferActive()

@@ -313,6 +313,8 @@ class Jungfrau : public Model
 	virtual void startAcq();
 	virtual void stopAcq();
 
+	virtual void onProcessingFinished();
+
  private:
 	friend class GainPed;
 
@@ -604,6 +606,7 @@ class Jungfrau : public Model
 	ImgProcList m_img_proc_list;
 	ImgSrc m_img_src;
 	ModelReconstruction *m_reconstruction;
+	SimpleStat m_gain_ped_proc_time_stat;
 };
 
 std::ostream& operator <<(std::ostream& os,
