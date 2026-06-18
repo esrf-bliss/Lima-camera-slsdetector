@@ -547,7 +547,7 @@ class Jungfrau : public Model
 		std::vector<int> data_dims{size.getWidth(), size.getHeight()};
 		if (d.empty() || (d.dimensions != data_dims)) {
 			d.dimensions = data_dims;
-			Buffer *b = new Buffer(d.size());
+			BufferBase *b = new DataBuffer(d.size());
 			d.setBuffer(b);
 			b->unref();
 			clearData(d);
@@ -571,12 +571,23 @@ class Jungfrau : public Model
 		b->unref();
 	}
 
+	class DataBuffer : public BufferBase {
+	public:
+		DataBuffer(int size)
+			: m_mem_buffer(new MemBuffer(size))
+		{ data = m_mem_buffer->getPtr(); }
+		virtual const char *type() const
+		{ return "JungfrauDataBuffer"; }
+	private:
+		AutoPtr<MemBuffer> m_mem_buffer;
+	};
+
 	static void initData(Data& d, Size size, Data::TYPE type) {
 		std::vector<int> dims = {size.getWidth(), size.getHeight()};
 		if ((d.type != type) || (d.dimensions != dims)) {
 			d.type = type;
 			d.dimensions = dims;
-			Buffer *b = new Buffer(d.size());
+			BufferBase *b = new DataBuffer(d.size());
 			d.setBuffer(b);
 			b->unref();
 			clearData(d);
