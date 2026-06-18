@@ -116,7 +116,10 @@ class Jungfrau : public SlsDetector::Model
 		struct Calib {
 			SlsDetector::JungfrauGainDataSet gain_map;
 			SlsDetector::JungfrauGainDataSet ped_map;
+			// used by V2
+			Data gain_ped_map4;
 			void clear();
+			void update();
 		};
 
 		enum MapType { Map16, Map32 };

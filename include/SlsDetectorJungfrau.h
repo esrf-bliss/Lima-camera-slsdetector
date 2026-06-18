@@ -40,6 +40,16 @@ namespace SlsDetector
 
 typedef std::array<Data, 3> JungfrauGainDataSet;
 
+// Used by GainPed ImgProc V2
+typedef double V4DF __attribute__ ((vector_size (32)));
+
+// pixel calibration: 3 + 1 gains & pedestals
+// gain 2 is coded by detector as 3 -> G0, G1, 0, G2
+struct PixelCalib4 {
+	V4DF gain_1;     // gain^-1
+	V4DF ped;
+};
+
 class Jungfrau : public Model
 {
 	DEB_CLASS_NAMESPC(DebModCamera, "Jungfrau", "SlsDetector");
@@ -58,10 +68,16 @@ class Jungfrau : public Model
 		struct Calib {
 			JungfrauGainDataSet gain_map;
 			JungfrauGainDataSet ped_map;
+			// used by V2
+			Data gain_ped_map4;
+
 			void clear() {
 				for (auto& d: gain_map) clearData(d);
 				for (auto& d: ped_map) clearData(d);
+				clearData(gain_ped_map4);
 			}
+
+			void update();
 		};
 
 		enum MapType { Map16, Map32 };
@@ -135,9 +151,9 @@ class Jungfrau : public Model
 			using Map = M;
 			using CalibMap = std::map<int, Calib>;
 
-			enum ProcVariant { V1 = 1 };
+			enum ProcVariant { V1 = 1, V2 };
 
- 			Impl(Jungfrau *j) : m_jungfrau(j)
+			Impl(Jungfrau *j) : m_jungfrau(j)
 			{ setCurrStorageCell(DefaultStorageCell); }
 
 			void setCurrStorageCell(int sc);
@@ -151,6 +167,8 @@ class Jungfrau : public Model
 			void processFrame(Data& data, Data& proc,
 					  const FrameMetadata& md);
 			void processFrameV1(Data& data, Data& proc,
+					    const FrameMetadata& md);
+			void processFrameV2(Data& data, Data& proc,
 					    const FrameMetadata& md);
 
 			void setCalibKevAdus(double kev_adus)
@@ -183,6 +201,7 @@ class Jungfrau : public Model
 				DEB_MEMBER_FUNCT();
 				switch (proc_variant) {
 				case 1:
+				case 2:
 					m_proc_variant = ProcVariant(proc_variant);
 					break;
 				default:
