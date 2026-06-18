@@ -86,6 +86,7 @@ private:
 	struct ThreadData {
 		void *ptr;
 		long size;
+		AutoPtr<MemBuffer> buffer;
 	};
 	
 	static void releaseThreadData(void *thread_data);

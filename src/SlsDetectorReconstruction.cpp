@@ -130,11 +130,8 @@ Data Reconstruction::getRawData(Data& data)
 	}
 	long size = m_raw_frame_dim.getMemSize();
 	if (d->size != size) {
-		void *p = realloc(d->ptr, size);
-		if (!p)
-			THROW_HW_ERROR(Error) << "Cannot re-allocate "
-					      << size << " bytes";
-		d->ptr = p;
+		d->buffer = new MemBuffer(size);
+		d->ptr = d->buffer->getPtr();
 		d->size = size;
 	}
 
