@@ -123,6 +123,9 @@ class Jungfrau : public Model
 		void setThresholdAdus(double  thres_adus);
 		void getThresholdAdus(double& thres_adus);
 
+		void setProcVariant(int  proc_variant);
+		void getProcVariant(int& proc_variant);
+
 	private:
 		template <class M> struct Impl {
 			DEB_CLASS_NAMESPC(DebModCamera,
@@ -132,7 +135,9 @@ class Jungfrau : public Model
 			using Map = M;
 			using CalibMap = std::map<int, Calib>;
 
-			Impl(Jungfrau *j) : m_jungfrau(j)
+			enum ProcVariant { V1 = 1 };
+
+ 			Impl(Jungfrau *j) : m_jungfrau(j)
 			{ setCurrStorageCell(DefaultStorageCell); }
 
 			void setCurrStorageCell(int sc);
@@ -142,8 +147,11 @@ class Jungfrau : public Model
 			CalibMap::iterator checkCalib(int sc);
 			void getDefaultCalib(Calib& calib);
 			void setDefaultCalib();
+
 			void processFrame(Data& data, Data& proc,
 					  const FrameMetadata& md);
+			void processFrameV1(Data& data, Data& proc,
+					    const FrameMetadata& md);
 
 			void setCalibKevAdus(double kev_adus)
 			{ m_calib_kev_adus = kev_adus; }
@@ -170,6 +178,22 @@ class Jungfrau : public Model
 			double getThresholdAdus() const
 			{ return m_thres_adus; }
 
+			void setProcVariant(int proc_variant)
+			{
+				DEB_MEMBER_FUNCT();
+				switch (proc_variant) {
+				case 1:
+					m_proc_variant = ProcVariant(proc_variant);
+					break;
+				default:
+					THROW_HW_ERROR(Error)
+						<< "Invalid "
+						<< DEB_VAR1(proc_variant);
+				}
+			}
+			int getProcVariant() const
+			{ return int(m_proc_variant); }
+
 			Jungfrau *m_jungfrau;
 			Size m_size;
 			bool m_raw;
@@ -179,6 +203,7 @@ class Jungfrau : public Model
 			double m_calib_kev_adus;
 			bool m_thres_active{false};
 			double m_thres_adus{0};
+			ProcVariant m_proc_variant{V1};
 		};
 		using AnyImpl = std::variant<Impl<Map16Data>, Impl<Map32Data>>;
 
@@ -260,6 +285,11 @@ class Jungfrau : public Model
 	{ m_gain_ped_img_proc->m_gain_ped.setCurrStorageCell(sc); }
 	void getGainPedCalibCurrStorageCell(int& sc)
 	{ m_gain_ped_img_proc->m_gain_ped.getCurrStorageCell(sc); }
+
+	void setGainPedProcVariant(int  proc_variant)
+	{ m_gain_ped_img_proc->m_gain_ped.setProcVariant(proc_variant); }
+	void getGainPedProcVariant(int &proc_variant)
+	{ m_gain_ped_img_proc->m_gain_ped.getProcVariant(proc_variant); }
 
 	void setAveCurrStorageCell(int  sc)
 	{ m_ave_img_proc->setCurrStorageCell(sc); }

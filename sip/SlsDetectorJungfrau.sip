@@ -201,6 +201,9 @@ class Jungfrau : public SlsDetector::Model
 	void setGainPedCalibCurrStorageCell(int  sc);
 	void getGainPedCalibCurrStorageCell(int& sc /Out/);
 
+	void setGainPedProcVariant(int  proc_variant);
+	void getGainPedProcVariant(int &proc_variant /Out/);
+
 	void setAveCurrStorageCell(int  sc);
 	void getAveCurrStorageCell(int& sc /Out/);
 

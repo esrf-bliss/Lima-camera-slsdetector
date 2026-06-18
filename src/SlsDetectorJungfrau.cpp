@@ -137,6 +137,17 @@ void Jungfrau::GainPed::Impl<M>::processFrame(Data& data, Data& proc,
 {
 	DEB_MEMBER_FUNCT();
 
+	if (m_proc_variant == V1)
+		processFrameV1(data, proc, md);
+	else
+		THROW_HW_ERROR(Error) << "Invalid variant: " << m_proc_variant;
+}
+
+template <class M>
+void Jungfrau::GainPed::Impl<M>::processFrameV1(Data& data, Data& proc,
+						const FrameMetadata& md)
+{
+	DEB_MEMBER_FUNCT();
 	int sc = getStorageCell(&md.network_header);
 	DEB_PARAM() << DEB_VAR2(proc.frameNumber, sc);
 
@@ -284,6 +295,20 @@ void Jungfrau::GainPed::getThresholdAdus(double& thres_adus)
 {
 	DEB_MEMBER_FUNCT();
 	std::visit([&](auto& impl) { thres_adus = impl.getThresholdAdus(); },
+		   m_impl);
+}
+
+void Jungfrau::GainPed::setProcVariant(int proc_variant)
+{
+	DEB_MEMBER_FUNCT();
+	std::visit([&](auto& impl) { impl.setProcVariant(proc_variant); },
+		   m_impl);
+}
+
+void Jungfrau::GainPed::getProcVariant(int& proc_variant)
+{
+	DEB_MEMBER_FUNCT();
+	std::visit([&](auto& impl) { proc_variant = impl.getProcVariant(); },
 		   m_impl);
 }
 
