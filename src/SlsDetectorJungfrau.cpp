@@ -60,6 +60,12 @@ using namespace lima::SlsDetector::Defs;
 
 void Jungfrau::GainPed::Calib::update()
 {
+	updateV2();
+	updateV3();
+}
+
+void Jungfrau::GainPed::Calib::updateV2()
+{
 	// create map of PixelCalib4 for V2
 	std::vector<int> dims = gain_map[0].dimensions;
 	dims.push_back(2);
@@ -88,6 +94,43 @@ void Jungfrau::GainPed::Calib::update()
 		// gain 2 is coded by detector as 3
 		c->gain_1 = gain_1(V4DF{gm[0][i], gm[1][i], 0, gm[2][i]});
 		c->ped = V4DF{pm[0][i], pm[1][i], 0, pm[2][i]};
+	}
+}
+
+void Jungfrau::GainPed::Calib::updateV3()
+{
+	// create PixelCalib maps for V3
+	std::vector<int> dims = gain_map[0].dimensions;
+	dims.push_back(2);
+
+	for (auto& d: gain_ped_map) {
+		if (d.dimensions != dims) {
+			d.releaseBuffer();
+			d.dimensions = dims;
+			d.type = Data::UINT32;
+			BufferBase *b = new DataBuffer(d.size());
+			d.setBuffer(b);
+			b->unref();
+		}
+	};
+
+	double *gm[3];
+	double *pm[3];
+	for (int g = 0; g < 3; ++g) {
+		gm[g] = (double *) gain_map[g].data();
+		pm[g] = (double *) ped_map[g].data();
+	}
+
+	// calculate gain ^ -1
+	auto gain_1 = [](double g) { return (g != 0) ? (1 / g) : 0; };
+
+	int nb_pixels = dims[0] * dims[1];
+	for (int g = 0; g < 3; ++g) {
+		PixelCalib *c = (PixelCalib *) gain_ped_map[g].data();
+		for (int i = 0; i < nb_pixels; ++i, ++c) {
+			c->gain_1 = gain_1(gm[g][i]);
+			c->ped = std::round(pm[g][i]);
+		}
 	}
 }
 
@@ -180,6 +223,8 @@ void Jungfrau::GainPed::Impl<M>::processFrame(Data& data, Data& proc,
 		processFrameV1(data, proc, md);
 	else if (m_proc_variant == V2)
 		processFrameV2(data, proc, md);
+	else if (m_proc_variant == V3)
+		processFrameV3(data, proc, md);
 	else
 		THROW_HW_ERROR(Error) << "Invalid variant: " << m_proc_variant;
 }
@@ -276,6 +321,52 @@ void Jungfrau::GainPed::Impl<M>::processFrameV2(Data& data, Data& proc,
 		else
 			*dst = 0;
 		DEB_TRACE() << DEB_VAR1(*dst);
+	}
+}
+
+template <class M>
+void Jungfrau::GainPed::Impl<M>::processFrameV3(Data& data, Data& proc,
+						const FrameMetadata& md)
+{
+	DEB_MEMBER_FUNCT();
+
+	int sc = getStorageCell(&md.network_header);
+	DEB_PARAM() << DEB_VAR2(proc.frameNumber, sc);
+
+	CalibMap::iterator it = m_calib_map.find(sc);
+	if (it == m_calib_map.end())
+		THROW_HW_ERROR(Error) << "No calib available for "
+				      << DEB_VAR1(sc);
+	Calib& calib = it->second;
+
+	PixelCalib *pixel_calib[3];
+	for (int gain = 0; gain < 3; ++gain)
+		pixel_calib[gain] = (PixelCalib *) calib.gain_ped_map[gain].data();
+
+	{
+		unsigned short *src;
+		src = reinterpret_cast<unsigned short *>(data.data());
+		using P = typename M::Pixel;
+		P *dst = reinterpret_cast<P *>(proc.data());
+		for (int i = 0; i < m_pixels; ++i, ++src, ++dst) {
+			int gain = *src >> 14;
+			int adc = *src & 0x3fff;
+			DEB_TRACE() << DEB_VAR3(i, gain, adc);
+			if (gain == 3)
+				gain = 2;
+			else if (gain == 2) {
+				*dst = 0;
+				continue;
+			}
+			auto pc = pixel_calib[gain];
+			auto ped = (unsigned short) pc[i].ped;
+			auto v = (adc - ped) * pc[i].gain_1;
+			if (!m_thres_active || (v >= m_thres_adus))
+				*dst = std::round(v);
+			else
+				*dst = 0;
+			DEB_TRACE() << DEB_VAR1(*dst);
+		}
 	}
 }
 
