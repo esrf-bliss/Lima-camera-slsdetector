@@ -77,13 +77,17 @@ class Jungfrau : public Model
 			// used by V2
 			Data gain_ped_map4;
 			// used by V3
-			JungfrauGainDataSet gain_ped_map;
+			PerNumaNode<JungfrauGainDataSet> gain_ped_map;
 
 			void clear() {
 				for (auto& d: gain_map) clearData(d);
 				for (auto& d: ped_map) clearData(d);
+
 				clearData(gain_ped_map4);
-				for (auto& d: gain_ped_map) clearData(d);
+
+				gain_ped_map.forEachNode([](auto& ds) {
+					for (auto& d: ds) clearData(d);
+				    });
 			}
 
 			void update();
@@ -638,6 +642,9 @@ class Jungfrau : public Model
 	public:
 		DataBuffer(int size)
 			: m_mem_buffer(new MemBuffer(size))
+		{ data = m_mem_buffer->getPtr(); }
+		DataBuffer(int size, Allocator::Ref alloc)
+			: m_mem_buffer(new MemBuffer(size, alloc))
 		{ data = m_mem_buffer->getPtr(); }
 		virtual const char *type() const
 		{ return "JungfrauDataBuffer"; }

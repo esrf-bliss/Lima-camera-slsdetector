@@ -157,6 +157,11 @@ public:
 		update();
 	}
 
+	bool isSet()
+	{
+		return m_obj_ptr.getPtr() && m_obj_ptr[0].getPtr();
+	}
+
 	void update()
 	{
 		reset();
@@ -177,6 +182,15 @@ public:
 			m_obj_ptr[n].reset();
 	}
 
+	T& forNode(int node)
+	{
+		DEB_MEMBER_FUNCT();
+
+		if ((node < 0) || (node >= m_nb_nodes))
+			THROW_HW_ERROR(Error) << "Invalid Numa nodeh: " << node;
+		return *m_obj_ptr[node];
+	}
+
 	T& forThisNode()
 	{
 		DEB_MEMBER_FUNCT();
@@ -185,9 +199,16 @@ public:
 		if (cpu < 0)
 			THROW_HW_ERROR(Error) << "Could not get running cpu";
 		unsigned int node = numa_node_of_cpu(cpu);
-		if (node >= m_nb_nodes)
-			THROW_HW_ERROR(Error) << "Numa node too high: " << node;
-		return *m_obj_ptr[node];
+		return forNode(node);
+	}
+
+	template <typename F>
+	void forEachNode(F&& f)
+	{
+		DEB_MEMBER_FUNCT();
+
+		for (int n = 0; n < m_nb_nodes; ++n)
+			f(*m_obj_ptr[n]);
 	}
 
 	static Allocator::Ref getNumaAllocator(int node)

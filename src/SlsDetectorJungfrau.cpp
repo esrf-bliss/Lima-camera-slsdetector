@@ -103,16 +103,22 @@ void Jungfrau::GainPed::Calib::updateV3()
 	std::vector<int> dims = gain_map[0].dimensions;
 	dims.push_back(2);
 
-	for (auto& d: gain_ped_map) {
-		if (d.dimensions != dims) {
+	auto check_dims = [&](int node) {
+		auto ds = new JungfrauGainDataSet();
+		for (auto& d: *ds) {
 			d.releaseBuffer();
 			d.dimensions = dims;
 			d.type = Data::UINT32;
-			BufferBase *b = new DataBuffer(d.size());
+			auto alloc = gain_ped_map.getNumaAllocator(node);
+			BufferBase *b = new DataBuffer(d.size(), alloc);
 			d.setBuffer(b);
 			b->unref();
 		}
+		return ds;
 	};
+	if (!gain_ped_map.isSet() ||
+	    (gain_ped_map.forNode(0)[0].dimensions != dims))
+		gain_ped_map.update(check_dims);
 
 	double *gm[3];
 	double *pm[3];
@@ -125,13 +131,16 @@ void Jungfrau::GainPed::Calib::updateV3()
 	auto gain_1 = [](double g) { return (g != 0) ? (1 / g) : 0; };
 
 	int nb_pixels = dims[0] * dims[1];
-	for (int g = 0; g < 3; ++g) {
-		PixelCalib *c = (PixelCalib *) gain_ped_map[g].data();
-		for (int i = 0; i < nb_pixels; ++i, ++c) {
-			c->gain_1 = gain_1(gm[g][i]);
-			c->ped = std::round(pm[g][i]);
+	auto init_data = [&](auto& ds) {
+		for (int g = 0; g < 3; ++g) {
+			PixelCalib *c = (PixelCalib *) ds[g].data();
+			for (int i = 0; i < nb_pixels; ++i, ++c) {
+				c->gain_1 = gain_1(gm[g][i]);
+				c->ped = std::round(pm[g][i]);
+			}
 		}
-	}
+	};
+	gain_ped_map.forEachNode(init_data);
 }
 
 
@@ -338,10 +347,11 @@ void Jungfrau::GainPed::Impl<M>::processFrameV3(Data& data, Data& proc,
 		THROW_HW_ERROR(Error) << "No calib available for "
 				      << DEB_VAR1(sc);
 	Calib& calib = it->second;
+	auto& gain_ped_map = calib.gain_ped_map.forThisNode();
 
 	PixelCalib *pixel_calib[3];
 	for (int gain = 0; gain < 3; ++gain)
-		pixel_calib[gain] = (PixelCalib *) calib.gain_ped_map[gain].data();
+		pixel_calib[gain] = (PixelCalib *) gain_ped_map[gain].data();
 
 	{
 		unsigned short *src;
