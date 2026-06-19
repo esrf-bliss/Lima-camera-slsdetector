@@ -27,6 +27,7 @@
 #include "lima/Exceptions.h"
 
 #include "SlsDetectorReceiver.h"
+#include "SlsDetectorCPUAffinity.h"
 
 namespace lima
 {
@@ -84,11 +85,13 @@ public:
 
 private:
 	struct ThreadData {
-		void *ptr;
 		long size;
-		AutoPtr<MemBuffer> buffer;
+		PerNumaNode<MemBuffer> buffer;
+
+		void *ptr()
+		{ return buffer.forThisNode().getPtr(); }
 	};
-	
+
 	static void releaseThreadData(void *thread_data);
 
 	friend class CtrlObjProxy;

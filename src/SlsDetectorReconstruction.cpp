@@ -125,23 +125,24 @@ Data Reconstruction::getRawData(Data& data)
 	if (d == NULL) {
 		d = new ThreadData();
 		pthread_setspecific(thread_data_key, d);
-		d->ptr = NULL;
 		d->size = 0;
 	}
 	long size = m_raw_frame_dim.getMemSize();
 	if (d->size != size) {
-		d->buffer = new MemBuffer(size);
-		d->ptr = d->buffer->getPtr();
+		auto init_buffers = [&](int n) {
+			Allocator::Ref alloc = d->buffer.getNumaAllocator(n);
+			return new MemBuffer(size, alloc);
+		};
+		d->buffer.update(init_buffers);
 		d->size = size;
 	}
 
-	return GetMappedData(d->ptr, m_raw_frame_dim);
+	return GetMappedData(d->ptr(), m_raw_frame_dim);
 }
 
 void Reconstruction::releaseThreadData(void *thread_data)
 {
 	ThreadData *d = (ThreadData *) thread_data;
-	free(d->ptr);
 	delete d;
 }
 
