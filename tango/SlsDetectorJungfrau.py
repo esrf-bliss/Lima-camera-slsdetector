@@ -125,14 +125,14 @@ class SlsDetectorJungfrau(SlsDetector):
 
         nl = ['Dynamic', 'ForceSwitchG1', 'ForceSwitchG2',
               'FixG1', 'FixG2', 'FixG0']
-        self.__GainMode = ConstListAttr(nl)
+        self.__GainMode = ConstListAttr(nl, namespc=SlsDetectorHw.Defs.GainMode)
 
         nl = ['Map16', 'Map32']
-        klass = SlsDetectorHw.Jungfrau.GainPed
+        klass = SlsDetectorHw.Jungfrau.GainPed.MapType
         self.__GainPedMapType = ConstListAttr(nl, namespc=klass)
 
         nl = ['Raw', 'GainPedCorr']
-        klass = SlsDetectorHw.Jungfrau
+        klass = SlsDetectorHw.Jungfrau.ImgSrc
         self.__ImgSrc = ConstListAttr(nl, namespc=klass)
 
     def __getattr__(self, name):
@@ -575,7 +575,7 @@ def get_control(config_fname, detector_id=0, **keys) :
 
     _HwInter = SlsDetectorHw.Interface(_Cam)
 
-    if det_type != SlsDetectorHw.JungfrauDet:
+    if det_type != SlsDetectorHw.Type.JungfrauDet:
         raise ValueError("Bad detector type: %s" % det_type)
 
     _SlsDetectorJungfrau = SlsDetectorHw.Jungfrau(_Cam)

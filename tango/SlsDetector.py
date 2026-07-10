@@ -163,7 +163,7 @@ class SlsDetector(PyTango.LatestDeviceImpl):
                     raise ValueError("buffer_packet_fifo_depth requires "
                                      "Manual ResizePolicy")
             deb.Always("Setting Manual buffer_resize_policy")
-            self.buffer.setResizePolicy(self.buffer.Manual)
+            self.buffer.setResizePolicy(self.buffer.ResizePolicy.Manual)
             deb.Always("Setting buffer_packet_fifo_depth: %s" %
                        packet_fifo_depth)
             self.buffer.setPacketFifoDepth(int(packet_fifo_depth))
@@ -175,15 +175,15 @@ class SlsDetector(PyTango.LatestDeviceImpl):
 
     def init_list_attr(self):
         nl = ['GenericDet', 'EigerDet', 'JungfrauDet']
-        self.__Type = ConstListAttr(nl, namespc=SlsDetectorHw)
+        self.__Type = ConstListAttr(nl, namespc=SlsDetectorHw.Type)
 
         nl = ['PixelDepth4', 'PixelDepth8', 'PixelDepth16', 'PixelDepth32']
-        bdl = map(lambda x: getattr(SlsDetectorHw, x), nl)
+        bdl = map(lambda x: getattr(SlsDetectorHw.PixelDepth, x), nl)
         self.__PixelDepth = OrderedDict([(str(bd), int(bd)) for bd in bdl])
 
         nl = ['Auto', 'Manual', 'Max']
         BufferMgr = SlsDetectorHw.BufferMgr
-        self.__ResizePolicy = ConstListAttr(nl, namespc=BufferMgr)
+        self.__ResizePolicy = ConstListAttr(nl, namespc=BufferMgr.ResizePolicy)
 
     @core.DEB_MEMBER_FUNCT
     def init_dac_temp_attr(self):
@@ -237,7 +237,7 @@ class SlsDetector(PyTango.LatestDeviceImpl):
             eval('acq.%s(%s)' % (attr_name, v))
         ct.prepareAcq()
         ct.startAcq()
-        while ct.getStatus().AcquisitionStatus != core.AcqReady:
+        while ct.getStatus().AcquisitionStatus != core.AcqStatus.AcqReady:
             time.sleep(0.1)
         deb.Always("Done!")
 

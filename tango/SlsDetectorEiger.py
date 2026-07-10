@@ -95,10 +95,10 @@ class SlsDetectorEiger(SlsDetector):
         SlsDetector.init_list_attr(self)
 
         nl = ['FullSpeed', 'HalfSpeed', 'QuarterSpeed']
-        self.__ClockDiv = ConstListAttr(nl)
+        self.__ClockDiv = ConstListAttr(nl, namespc=SlsDetectorHw.Defs.ClockDiv)
 
         nl = ['NonParallel', 'Parallel']
-        self.__ParallelMode = ConstListAttr(nl, namespc=SlsDetectorHw.Eiger)
+        self.__ParallelMode = ConstListAttr(nl, namespc=SlsDetectorHw.Eiger.ParallelMode)
 
     def __getattr__(self, name):
         obj = None
@@ -218,13 +218,13 @@ def get_control(config_fname, full_config_fname=None, apply_corrections=None,
 
     _Cam = SlsDetectorHw.Camera(config_fname, int(detector_id))
     det_type = _Cam.getType()
-    if det_type == SlsDetectorHw.EigerDet:
+    if det_type == SlsDetectorHw.Type.EigerDet:
         for i, n in enumerate(_Cam.getHostnameList()):
             print('Enabling: %s (%d)' % (n, i))
             _Cam.setModuleActive(i, True)
 
     _HwInter = SlsDetectorHw.Interface(_Cam)
-    if det_type != SlsDetectorHw.EigerDet:
+    if det_type != SlsDetectorHw.Type.EigerDet:
         raise ValueError("Bad detector type: %s" % det_type)
 
     apply_corrections = to_bool(apply_corrections, True)
