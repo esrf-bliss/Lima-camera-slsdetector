@@ -1248,6 +1248,8 @@ void Jungfrau::onProcessingFinished()
 {
 	DEB_MEMBER_FUNCT();
 
+	m_reconstruction->printStats();
+
 	if (m_gain_ped_proc_time_stat.n() > 0)
 		DEB_ALWAYS() << DEB_VAR1(m_gain_ped_proc_time_stat);
 }

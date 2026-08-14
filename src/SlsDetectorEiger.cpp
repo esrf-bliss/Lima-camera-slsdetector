@@ -715,6 +715,8 @@ void Eiger::stopAcq()
 void Eiger::onProcessingFinished()
 {
 	DEB_MEMBER_FUNCT();
+
+	m_reconstruction->printStats();
 }
 
 Eiger::CorrBase *Eiger::createChipBorderCorr(ImageType image_type)

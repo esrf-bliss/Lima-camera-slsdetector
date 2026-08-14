@@ -83,6 +83,8 @@ public:
 
 	virtual void stop();
 
+	virtual void printStats();
+
 private:
 	struct ThreadData {
 		long size;
@@ -100,6 +102,8 @@ private:
 	bool m_active;
 	LimaBufferMode m_lima_buffer_mode;
 	FrameDim m_raw_frame_dim;
+	SimpleStat m_asm_time_stat;
+	SimpleStat m_model_proc_time_stat;
 };
 
 } // namespace SlsDetector
