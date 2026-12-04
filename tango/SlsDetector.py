@@ -132,7 +132,7 @@ class SlsDetector(PyTango.Device_4Impl):
                                         '(?P<attr>.+)')
 
         self.init_list_attr()
-        self.init_dac_adc_attr()
+        self.init_dac_temp_attr()
 
         if self.initial_acq_params:
             self.perform_initial_acq(self.initial_acq_params)
@@ -186,7 +186,7 @@ class SlsDetector(PyTango.Device_4Impl):
         self.__ResizePolicy = ConstListAttr(nl, namespc=BufferMgr)
 
     @Core.DEB_MEMBER_FUNCT
-    def init_dac_adc_attr(self):
+    def init_dac_temp_attr(self):
         nb_modules = self.cam.getNbDetModules()
         name_list, idx_list, milli_volt_list = self.model.getDACInfo()
         attr_name_list = map(lambda n: 'dac_' + n, name_list)
@@ -210,17 +210,18 @@ class SlsDetector(PyTango.Device_4Impl):
                 attr_data = PyTango.AttrData.from_dict(attr_data_dict)
                 self.add_attribute(attr_data)
 
-        name_list, idx_list, factor_list, min_val_list = self.model.getADCInfo()
-        attr_name_list = map(lambda n: 'adc_' + n, name_list)
+        name_list, idx_list, factor_list, min_val_list = self.model.getTempInfo()
+        attr_name_list = ['temp_' + n.replace('Temp', '').lower()
+                          for n in name_list]
         data_list = zip(idx_list, factor_list, min_val_list)
-        self.adc_attr_idx_list = list(zip(attr_name_list, data_list))
-        for name, data in self.adc_attr_idx_list:
+        self.temp_attr_idx_list = list(zip(attr_name_list, data_list))
+        for name, data in self.temp_attr_idx_list:
             attr_data_dict = {
                 'name': name, 
                 'dtype': PyTango.DevDouble,
                 'dformat': PyTango.SPECTRUM,
                 'max_dim_x': nb_modules,
-                'fget': self.read_adc,
+                'fget': self.read_temp,
             }
             attr_data = PyTango.AttrData.from_dict(attr_data_dict)
             self.add_attribute(attr_data)
@@ -334,15 +335,15 @@ class SlsDetector(PyTango.Device_4Impl):
         return [(i, val) for i, val in zip(mod_idx_list, val_list) if val >= 0]
 
     @Core.DEB_MEMBER_FUNCT
-    def read_adc_name_list(self, attr):
-        adc_name_list = list(zip(*self.adc_attr_idx_list))[0]
-        deb.Return("adc_name_list=%s" % (adc_name_list,))
-        attr.set_value(adc_name_list)
+    def read_temp_name_list(self, attr):
+        temp_name_list = list(zip(*self.temp_attr_idx_list))[0]
+        deb.Return("temp_name_list=%s" % (temp_name_list,))
+        attr.set_value(temp_name_list)
 
     @Core.DEB_MEMBER_FUNCT
-    def read_adc(self, attr):
-        idx, factor, min_val = dict(self.adc_attr_idx_list)[attr.get_name()]
-        val_list = self.cam.getADCList(idx)
+    def read_temp(self, attr):
+        idx, factor, min_val = dict(self.temp_attr_idx_list)[attr.get_name()]
+        val_list = self.cam.getTempList(idx)
         out_arr = np.array(val_list, 'float64') * factor + min_val
         deb.Return("out_arr=%s" % out_arr)
         attr.set_value(out_arr)
@@ -664,10 +665,14 @@ class SlsDetectorClass(PyTango.DeviceClass):
         [[PyTango.DevString,
           PyTango.SPECTRUM,
           PyTango.READ, 64]],
-        'adc_name_list':
+        'temp_name_list':
         [[PyTango.DevString,
           PyTango.SPECTRUM,
           PyTango.READ, 64]],
+        'high_voltage':
+        [[PyTango.DevLong,
+          PyTango.SCALAR,
+          PyTango.READ_WRITE]],
         'pixel_depth':
         [[PyTango.DevString,
           PyTango.SCALAR,

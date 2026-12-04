@@ -73,9 +73,9 @@ class Model
 
 	virtual void getDACInfo(NameList& name_list, IntList& idx_list,
 				IntList& milli_volt_list) = 0;
-	virtual void getADCInfo(NameList& name_list, IntList& idx_list,
-				FloatList& factor_list, 
-				FloatList& min_val_list) = 0;
+	virtual void getTempInfo(NameList& name_list, IntList& idx_list,
+				 FloatList& factor_list, 
+				 FloatList& min_val_list) = 0;
 
 	virtual void getTimeRanges(TimeRanges& time_ranges) = 0;
 
@@ -108,6 +108,8 @@ class Model
 	virtual void prepareAcq() = 0;
 	virtual void startAcq() = 0;
 	virtual void stopAcq() = 0;
+
+	virtual void onProcessingFinished() = 0;
 
 	BufferMgr *getBuffer();
 

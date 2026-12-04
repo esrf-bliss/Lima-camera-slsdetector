@@ -91,10 +91,13 @@ public:
 			std::vector<int>& val_list /Out/,
 			bool milli_volt = false);
 
-	void getADC(int mod_idx, SlsDetector::Defs::ADCIndex adc_idx,
-		    int& val /Out/);
-	void getADCList(SlsDetector::Defs::ADCIndex adc_idx,
-		        std::vector<int>& val_list /Out/);
+	void getTemp(int mod_idx, SlsDetector::Defs::TempIndex temp_idx,
+		     int& val /Out/);
+	void getTempList(SlsDetector::Defs::TempIndex temp_idx,
+		         std::vector<int>& val_list /Out/);
+
+	void setHighVoltage(int  hvolt);
+	void getHighVoltage(int& hvolt /Out/);
 
 	void setSettings(SlsDetector::Defs::Settings  settings);
 	void getSettings(SlsDetector::Defs::Settings& settings /Out/);
@@ -105,6 +108,8 @@ public:
 	void prepareAcq();
 	void startAcq();
 	void stopAcq();
+
+	void onProcessingFinished();
 
 	void triggerFrame();
 

@@ -52,10 +52,10 @@ class Eiger : public SlsDetector::Model
 	virtual void getDACInfo(std::vector<std::string>& name_list /Out/,
 				std::vector<int>& idx_list /Out/, 
 				std::vector<int>& milli_volt_list /Out/);
-	virtual void getADCInfo(std::vector<std::string>& name_list /Out/,
-				std::vector<int>& idx_list /Out/,
-				std::vector<double>& factor_list /Out/,
-				std::vector<double>& min_val_list /Out/);
+	virtual void getTempInfo(std::vector<std::string>& name_list /Out/, 
+				 std::vector<int>& idx_list /Out/,
+				 std::vector<double>& factor_list /Out/,
+				 std::vector<double>& min_val_list /Out/);
 
 	virtual void getTimeRanges(SlsDetector::TimeRanges& time_ranges /Out/);
 	static void calcTimeRanges(SlsDetector::PixelDepth pixel_depth,
@@ -78,9 +78,6 @@ class Eiger : public SlsDetector::Model
 	void setAllTrimBits(int mod_idx, int  val);
 	void getAllTrimBits(int mod_idx, int& val /Out/);
 	void getAllTrimBitsList(std::vector<int>& val_list /Out/);
-
-	void setHighVoltage(int  hvolt);
-	void getHighVoltage(int& hvolt /Out/);
 
 	void setThresholdEnergy(int  thres);
 	void getThresholdEnergy(int& thres /Out/);
@@ -108,6 +105,8 @@ class Eiger : public SlsDetector::Model
 	virtual void prepareAcq();
 	virtual void startAcq();
 	virtual void stopAcq();
+
+	virtual void onProcessingFinished();
 };
 
 }; // namespace SlsDetector

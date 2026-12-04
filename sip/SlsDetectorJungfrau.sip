@@ -116,7 +116,10 @@ class Jungfrau : public SlsDetector::Model
 		struct Calib {
 			SlsDetector::JungfrauGainDataSet gain_map;
 			SlsDetector::JungfrauGainDataSet ped_map;
+			// used by V2
+			Data gain_ped_map4;
 			void clear();
+			void update();
 		};
 
 		enum MapType { Map16, Map32 };
@@ -163,10 +166,10 @@ class Jungfrau : public SlsDetector::Model
 	virtual void getDACInfo(std::vector<std::string>& name_list /Out/,
 				std::vector<int>& idx_list /Out/, 
 				std::vector<int>& milli_volt_list /Out/);
-	virtual void getADCInfo(std::vector<std::string>& name_list /Out/,
-				std::vector<int>& idx_list /Out/,
-				std::vector<double>& factor_list /Out/,
-				std::vector<double>& min_val_list /Out/);
+	virtual void getTempInfo(std::vector<std::string>& name_list /Out/, 
+				 std::vector<int>& idx_list /Out/,
+				 std::vector<double>& factor_list /Out/,
+				 std::vector<double>& min_val_list /Out/);
 
 	virtual void getTimeRanges(SlsDetector::TimeRanges& time_ranges /Out/);
 
@@ -201,6 +204,9 @@ class Jungfrau : public SlsDetector::Model
 	void setGainPedCalibCurrStorageCell(int  sc);
 	void getGainPedCalibCurrStorageCell(int& sc /Out/);
 
+	void setGainPedProcVariant(int  proc_variant);
+	void getGainPedProcVariant(int &proc_variant /Out/);
+
 	void setAveCurrStorageCell(int  sc);
 	void getAveCurrStorageCell(int& sc /Out/);
 
@@ -213,10 +219,10 @@ class Jungfrau : public SlsDetector::Model
 	void setStorageCellDelay(double  sc_delay);
 	void getStorageCellDelay(double& sc_delay /Out/);
 
-	void setCorrThresholdActive(bool  thres_active);
-	void getCorrThresholdActive(bool& thres_active /Out/);
-	void setCorrThresholdAdus(double  thres_adus);
-	void getCorrThresholdAdus(double& thres_adus /Out/);
+	void setFilterThresholdActive(bool  thres_active);
+	void getFilterThresholdActive(bool& thres_active /Out/);
+	void setFilterThresholdAdus(double  thres_adus);
+	void getFilterThresholdAdus(double& thres_adus /Out/);
 
 	void setDelayAfterTrigger(double  trig_delay);
 	void getDelayAfterTrigger(double& trig_delay /Out/);
@@ -236,6 +242,11 @@ class Jungfrau : public SlsDetector::Model
 	virtual void prepareAcq();
 	virtual void startAcq();
 	virtual void stopAcq();
+
+	virtual void onProcessingFinished();
+
+ private:
+	Jungfrau(const SlsDetector::Jungfrau& o);
 };
 
 }; // namespace SlsDetector

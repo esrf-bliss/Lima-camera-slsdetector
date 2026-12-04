@@ -64,9 +64,9 @@ class Eiger : public Model
 
 	virtual void getDACInfo(NameList& name_list, IntList& idx_list,
 				IntList& milli_volt_list);
-	virtual void getADCInfo(NameList& name_list, IntList& idx_list,
-				FloatList& factor_list, 
-				FloatList& min_val_list);
+	virtual void getTempInfo(NameList& name_list, IntList& idx_list,
+				 FloatList& factor_list, 
+				 FloatList& min_val_list);
 
 	virtual void getTimeRanges(TimeRanges& time_ranges);
 	static void calcTimeRanges(PixelDepth pixel_depth,
@@ -89,9 +89,6 @@ class Eiger : public Model
 	void setAllTrimBits(int mod_idx, int  val);
 	void getAllTrimBits(int mod_idx, int& val);
 	void getAllTrimBitsList(IntList& val_list);
-
-	void setHighVoltage(int  hvolt);
-	void getHighVoltage(int& hvolt);
 
 	void setThresholdEnergy(int  thres);
 	void getThresholdEnergy(int& thres);
@@ -125,6 +122,8 @@ class Eiger : public Model
 	virtual void prepareAcq();
 	virtual void startAcq();
 	virtual void stopAcq();
+
+	virtual void onProcessingFinished();
 
  private:
 	friend class CorrBase;

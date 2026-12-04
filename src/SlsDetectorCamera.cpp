@@ -1322,30 +1322,46 @@ void Camera::getDACList(DACIndex dac_idx, IntList& val_list, bool milli_volt)
 		getDAC(i, dac_idx, val_list[i], milli_volt);
 }
 
-void Camera::getADC(int mod_idx, ADCIndex adc_idx, int& val)
+void Camera::getTemp(int mod_idx, TempIndex temp_idx, int& val)
 {
 	DEB_MEMBER_FUNCT();
-	DEB_PARAM() << DEB_VAR2(mod_idx, adc_idx);
+	DEB_PARAM() << DEB_VAR2(mod_idx, temp_idx);
 
 	if ((mod_idx < 0) || (mod_idx >= getNbDetModules()))
 		THROW_HW_ERROR(InvalidValue) << DEB_VAR1(mod_idx);
 
 	typedef slsDetectorDefs::dacIndex DAC;
-	DAC sls_idx = DAC(adc_idx);
+	DAC sls_idx = DAC(temp_idx);
 	Positions pos = Idx2Pos(mod_idx);
 	EXC_CHECK(val = m_det->getTemperature(sls_idx, pos).squash(-1));
 	DEB_RETURN() << DEB_VAR1(val);
 }
 
-void Camera::getADCList(ADCIndex adc_idx, IntList& val_list)
+void Camera::getTempList(TempIndex temp_idx, IntList& val_list)
 {
 	DEB_MEMBER_FUNCT();
-	DEB_PARAM() << DEB_VAR1(adc_idx);
+	DEB_PARAM() << DEB_VAR1(temp_idx);
 
 	int nb_modules = getNbDetModules();
 	val_list.resize(nb_modules);
 	for (int i = 0; i < nb_modules; ++i)
-		getADC(i, adc_idx, val_list[i]);
+		getTemp(i, temp_idx, val_list[i]);
+}
+
+void Camera::setHighVoltage(int hvolt)
+{
+	DEB_MEMBER_FUNCT();
+	DEB_PARAM() << DEB_VAR1(hvolt);
+	DEB_ALWAYS() << "Setting high voltage (" << DEB_VAR1(hvolt) << ") ...";
+	EXC_CHECK(m_det->setHighVoltage(hvolt));
+}
+
+void Camera::getHighVoltage(int& hvolt)
+{
+	DEB_MEMBER_FUNCT();
+	Positions pos = Idx2Pos(0);
+	EXC_CHECK(hvolt = m_det->getHighVoltage(pos).front());
+	DEB_RETURN() << DEB_VAR1(hvolt);
 }
 
 void Camera::setSettings(Settings settings)

@@ -40,6 +40,22 @@ namespace SlsDetector
 
 typedef std::array<Data, 3> JungfrauGainDataSet;
 
+// Used by GainPed ImgProc V2
+typedef double V4DF __attribute__ ((vector_size (32)));
+
+// pixel calibration: 3 + 1 gains & pedestals
+// gain 2 is coded by detector as 3 -> G0, G1, 0, G2
+struct PixelCalib4 {
+	V4DF gain_1;     // gain^-1
+	V4DF ped;
+};
+
+// Used by GainPed ImgProc V3
+struct PixelCalib {
+	float gain_1;     // gain^-1
+	unsigned int ped;
+};
+
 class Jungfrau : public Model
 {
 	DEB_CLASS_NAMESPC(DebModCamera, "Jungfrau", "SlsDetector");
@@ -58,10 +74,25 @@ class Jungfrau : public Model
 		struct Calib {
 			JungfrauGainDataSet gain_map;
 			JungfrauGainDataSet ped_map;
+			// used by V2
+			Data gain_ped_map4;
+			// used by V3
+			PerNumaNode<JungfrauGainDataSet> gain_ped_map;
+
 			void clear() {
 				for (auto& d: gain_map) clearData(d);
 				for (auto& d: ped_map) clearData(d);
+
+				clearData(gain_ped_map4);
+
+				gain_ped_map.forEachNode([](auto& ds) {
+					for (auto& d: ds) clearData(d);
+				    });
 			}
+
+			void update();
+			void updateV2();
+			void updateV3();
 		};
 
 		enum MapType { Map16, Map32 };
@@ -123,6 +154,9 @@ class Jungfrau : public Model
 		void setThresholdAdus(double  thres_adus);
 		void getThresholdAdus(double& thres_adus);
 
+		void setProcVariant(int  proc_variant);
+		void getProcVariant(int& proc_variant);
+
 	private:
 		template <class M> struct Impl {
 			DEB_CLASS_NAMESPC(DebModCamera,
@@ -131,6 +165,8 @@ class Jungfrau : public Model
 		public:
 			using Map = M;
 			using CalibMap = std::map<int, Calib>;
+
+			enum ProcVariant { V1 = 1, V2, V3 };
 
 			Impl(Jungfrau *j) : m_jungfrau(j)
 			{ setCurrStorageCell(DefaultStorageCell); }
@@ -142,8 +178,15 @@ class Jungfrau : public Model
 			CalibMap::iterator checkCalib(int sc);
 			void getDefaultCalib(Calib& calib);
 			void setDefaultCalib();
+
 			void processFrame(Data& data, Data& proc,
 					  const FrameMetadata& md);
+			void processFrameV1(Data& data, Data& proc,
+					    const FrameMetadata& md);
+			void processFrameV2(Data& data, Data& proc,
+					    const FrameMetadata& md);
+			void processFrameV3(Data& data, Data& proc,
+					    const FrameMetadata& md);
 
 			void setCalibKevAdus(double kev_adus)
 			{ m_calib_kev_adus = kev_adus; }
@@ -170,6 +213,24 @@ class Jungfrau : public Model
 			double getThresholdAdus() const
 			{ return m_thres_adus; }
 
+			void setProcVariant(int proc_variant)
+			{
+				DEB_MEMBER_FUNCT();
+				switch (proc_variant) {
+				case 1:
+				case 2:
+				case 3:
+					m_proc_variant = ProcVariant(proc_variant);
+					break;
+				default:
+					THROW_HW_ERROR(Error)
+						<< "Invalid "
+						<< DEB_VAR1(proc_variant);
+				}
+			}
+			int getProcVariant() const
+			{ return int(m_proc_variant); }
+
 			Jungfrau *m_jungfrau;
 			Size m_size;
 			bool m_raw;
@@ -179,6 +240,7 @@ class Jungfrau : public Model
 			double m_calib_kev_adus;
 			bool m_thres_active{false};
 			double m_thres_adus{0};
+			ProcVariant m_proc_variant{V1};
 		};
 		using AnyImpl = std::variant<Impl<Map16Data>, Impl<Map32Data>>;
 
@@ -215,9 +277,9 @@ class Jungfrau : public Model
 
 	virtual void getDACInfo(NameList& name_list, IntList& idx_list,
 				IntList& milli_volt_list);
-	virtual void getADCInfo(NameList& name_list, IntList& idx_list,
-				FloatList& factor_list, 
-				FloatList& min_val_list);
+	virtual void getTempInfo(NameList& name_list, IntList& idx_list,
+				 FloatList& factor_list, 
+				 FloatList& min_val_list);
 
 	virtual void getTimeRanges(TimeRanges& time_ranges);
 
@@ -261,6 +323,11 @@ class Jungfrau : public Model
 	void getGainPedCalibCurrStorageCell(int& sc)
 	{ m_gain_ped_img_proc->m_gain_ped.getCurrStorageCell(sc); }
 
+	void setGainPedProcVariant(int  proc_variant)
+	{ m_gain_ped_img_proc->m_gain_ped.setProcVariant(proc_variant); }
+	void getGainPedProcVariant(int &proc_variant)
+	{ m_gain_ped_img_proc->m_gain_ped.getProcVariant(proc_variant); }
+
 	void setAveCurrStorageCell(int  sc)
 	{ m_ave_img_proc->setCurrStorageCell(sc); }
 	void getAveCurrStorageCell(int& sc)
@@ -275,13 +342,13 @@ class Jungfrau : public Model
 	void setStorageCellDelay(double  sc_delay);
 	void getStorageCellDelay(double& sc_delay);
 
-	void setCorrThresholdActive(bool  thres_active)
+	void setFilterThresholdActive(bool  thres_active)
 	{ m_gain_ped_img_proc->m_gain_ped.setThresholdActive(thres_active); }
-	void getCorrThresholdActive(bool& thres_active)
+	void getFilterThresholdActive(bool& thres_active)
 	{ m_gain_ped_img_proc->m_gain_ped.getThresholdActive(thres_active); }
-	void setCorrThresholdAdus(double  thres_adus)
+	void setFilterThresholdAdus(double  thres_adus)
 	{ m_gain_ped_img_proc->m_gain_ped.setThresholdAdus(thres_adus); }
-	void getCorrThresholdAdus(double& thres_adus)
+	void getFilterThresholdAdus(double& thres_adus)
 	{ m_gain_ped_img_proc->m_gain_ped.getThresholdAdus(thres_adus); }
 
 	void setDelayAfterTrigger(double  trig_delay);
@@ -312,6 +379,8 @@ class Jungfrau : public Model
 	virtual void prepareAcq();
 	virtual void startAcq();
 	virtual void stopAcq();
+
+	virtual void onProcessingFinished();
 
  private:
 	friend class GainPed;
@@ -545,7 +614,7 @@ class Jungfrau : public Model
 		std::vector<int> data_dims{size.getWidth(), size.getHeight()};
 		if (d.empty() || (d.dimensions != data_dims)) {
 			d.dimensions = data_dims;
-			Buffer *b = new Buffer(d.size());
+			BufferBase *b = new DataBuffer(d.size());
 			d.setBuffer(b);
 			b->unref();
 			clearData(d);
@@ -569,12 +638,26 @@ class Jungfrau : public Model
 		b->unref();
 	}
 
+	class DataBuffer : public BufferBase {
+	public:
+		DataBuffer(int size)
+			: m_mem_buffer(new MemBuffer(size))
+		{ data = m_mem_buffer->getPtr(); }
+		DataBuffer(int size, Allocator::Ref alloc)
+			: m_mem_buffer(new MemBuffer(size, alloc))
+		{ data = m_mem_buffer->getPtr(); }
+		virtual const char *type() const
+		{ return "JungfrauDataBuffer"; }
+	private:
+		AutoPtr<MemBuffer> m_mem_buffer;
+	};
+
 	static void initData(Data& d, Size size, Data::TYPE type) {
 		std::vector<int> dims = {size.getWidth(), size.getHeight()};
 		if ((d.type != type) || (d.dimensions != dims)) {
 			d.type = type;
 			d.dimensions = dims;
-			Buffer *b = new Buffer(d.size());
+			BufferBase *b = new DataBuffer(d.size());
 			d.setBuffer(b);
 			b->unref();
 			clearData(d);
@@ -604,6 +687,7 @@ class Jungfrau : public Model
 	ImgProcList m_img_proc_list;
 	ImgSrc m_img_src;
 	ModelReconstruction *m_reconstruction;
+	SimpleStat m_gain_ped_proc_time_stat;
 };
 
 std::ostream& operator <<(std::ostream& os,

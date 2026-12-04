@@ -65,9 +65,10 @@ class SlsDetectorJungfrau(SlsDetector):
                   'nb_additional_storage_cells',
                   'storage_cell_delay',
                   'gain_ped_calib_curr_storage_cell',
+                  'gain_ped_proc_variant',
                   'ave_curr_storage_cell',
-                  'corr_threshold_active',
-                  'corr_threshold_adus',
+                  'filter_threshold_active',
+                  'filter_threshold_adus',
                   'delay_after_trigger',
     ]
 
@@ -256,8 +257,11 @@ class SlsDetectorJungfrau(SlsDetector):
 
     @Core.DEB_MEMBER_FUNCT
     def read_gain_ped_proc_map(self, attr, map_type):
-        proc_data, frame = self.getGainPedProcMap(map_type)
-        data = proc_data.buffer
+        try:
+            proc_data, frame = self.getGainPedProcMap(map_type)
+            data = proc_data.buffer
+        except:
+            data, frame = [], -1
         deb.Return("frame=%s, data=%s" % (frame, data))
         attr.set_value(data)
 
@@ -501,15 +505,19 @@ class SlsDetectorJungfrauClass(SlsDetectorClass):
         [[PyTango.DevLong,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
+        'gain_ped_proc_variant':
+        [[PyTango.DevLong,
+          PyTango.SCALAR,
+          PyTango.READ_WRITE]],
         'calib_kev_adus':
         [[PyTango.DevDouble,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
-        'corr_threshold_active':
+        'filter_threshold_active':
         [[PyTango.DevBoolean,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],
-        'corr_threshold_adus':
+        'filter_threshold_adus':
         [[PyTango.DevDouble,
           PyTango.SCALAR,
           PyTango.READ_WRITE]],

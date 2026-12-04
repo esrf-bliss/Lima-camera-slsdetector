@@ -109,6 +109,9 @@ void Reconstruction::prepare()
 	if (!model)
 		THROW_HW_ERROR(Error) << "Camera has no model";
 	model->getAcqFrameDim(m_raw_frame_dim, m_cam->m_raw_mode);
+
+	m_asm_time_stat.reset();
+	m_model_proc_time_stat.reset();
 }
 
 Data Reconstruction::getRawData(Data& data)
@@ -125,26 +128,24 @@ Data Reconstruction::getRawData(Data& data)
 	if (d == NULL) {
 		d = new ThreadData();
 		pthread_setspecific(thread_data_key, d);
-		d->ptr = NULL;
 		d->size = 0;
 	}
 	long size = m_raw_frame_dim.getMemSize();
 	if (d->size != size) {
-		void *p = realloc(d->ptr, size);
-		if (!p)
-			THROW_HW_ERROR(Error) << "Cannot re-allocate "
-					      << size << " bytes";
-		d->ptr = p;
+		auto init_buffers = [&](int n) {
+			Allocator::Ref alloc = d->buffer.getNumaAllocator(n);
+			return new MemBuffer(size, alloc);
+		};
+		d->buffer.update(init_buffers);
 		d->size = size;
 	}
 
-	return GetMappedData(d->ptr, m_raw_frame_dim);
+	return GetMappedData(d->ptr(), m_raw_frame_dim);
 }
 
 void Reconstruction::releaseThreadData(void *thread_data)
 {
 	ThreadData *d = (ThreadData *) thread_data;
-	free(d->ptr);
 	delete d;
 }
 
@@ -191,7 +192,28 @@ Data Reconstruction::process(Data& data)
 	model->initFrameMetadata(packet_data->packets, md);
 
 	Data raw_data = getRawData(data);
-	assemblePackets(raw_data, packet_data->packets);
 
-	return m_active ? processModel(data, md) : data;
+	Timestamp t0 = Timestamp::now();
+	assemblePackets(raw_data, packet_data->packets);
+	Timestamp t1 = Timestamp::now();
+	m_asm_time_stat.add((t1 - t0) * 1e6);
+
+	if (!m_active)
+		return data;
+
+	Data proc_data = processModel(data, md);
+	Timestamp t2 = Timestamp::now();
+	m_model_proc_time_stat.add((t2 - t1) * 1e6);
+
+	return proc_data;
+}
+
+void Reconstruction::printStats()
+{
+	DEB_MEMBER_FUNCT();
+
+	if (m_asm_time_stat.n() > 0)
+		DEB_ALWAYS() << DEB_VAR1(m_asm_time_stat);
+	if (m_model_proc_time_stat.n() > 0)
+		DEB_ALWAYS() << DEB_VAR1(m_model_proc_time_stat);
 }

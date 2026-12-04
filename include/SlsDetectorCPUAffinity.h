@@ -29,6 +29,7 @@
 #include "lima/SimplePipe.h"
 
 #include <numeric>
+#include <numa.h>
 
 namespace lima 
 {
@@ -138,6 +139,120 @@ class SystemCmdPipe
 
 typedef lima::CPUMask CPUMask;
 typedef lima::NumaNodeMask NumaNodeMask;
+
+template <typename T>
+class PerNumaNode
+{
+	DEB_CLASS_NAMESPC(DebModCamera, "PerNumaNode", "SlsDetector");
+public:
+	typedef std::function<T *(int)> Constructor;
+
+	PerNumaNode()
+	{ init(); }
+
+	template <typename C>
+	PerNumaNode(C&& c) : m_const(std::forward<C>(c))
+	{
+		init();
+		update();
+	}
+
+	bool isSet()
+	{
+		return m_obj_ptr.getPtr() && m_obj_ptr[0].getPtr();
+	}
+
+	void update()
+	{
+		reset();
+		for (int n = 0; n < m_nb_nodes; ++n)
+			m_obj_ptr[n] = m_const(n);
+	}
+
+	template <typename C>
+	void update(C&& c)
+	{
+		m_const = std::forward<C>(c);
+		update();
+	}
+
+	void reset()
+	{
+		for (int n = m_nb_nodes - 1; n >= 0; --n)
+			m_obj_ptr[n].reset();
+	}
+
+	T& forNode(int node)
+	{
+		DEB_MEMBER_FUNCT();
+
+		if ((node < 0) || (node >= m_nb_nodes))
+			THROW_HW_ERROR(Error) << "Invalid Numa nodeh: " << node;
+		return *m_obj_ptr[node];
+	}
+
+	T& forThisNode()
+	{
+		DEB_MEMBER_FUNCT();
+
+		int cpu = sched_getcpu();
+		if (cpu < 0)
+			THROW_HW_ERROR(Error) << "Could not get running cpu";
+		unsigned int node = numa_node_of_cpu(cpu);
+		return forNode(node);
+	}
+
+	template <typename F>
+	void forEachNode(F&& f)
+	{
+		DEB_MEMBER_FUNCT();
+
+		for (int n = 0; n < m_nb_nodes; ++n)
+			f(*m_obj_ptr[n]);
+	}
+
+	static Allocator::Ref getNumaAllocator(int node)
+	{
+		DEB_STATIC_FUNCT();
+
+		if ((node < 0) || (node >= NumaNodeMask::getMaxNodes()))
+			THROW_HW_ERROR(Error) << "Invalid Numa node: " << node;
+			
+		EXEC_ONCE(initAllocators());
+
+		return m_numa_allocator[node];
+	}
+
+private:
+	void init()
+	{
+		m_nb_nodes = NumaNodeMask::getMaxNodes();
+		m_obj_ptr = new AutoPtr<T>[m_nb_nodes];
+	}
+
+	static void initAllocators()
+	{
+		int nb_nodes = NumaNodeMask::getMaxNodes();
+		constexpr int ItemBits = NumaNodeMask::ItemBits;
+		int nb_items = (nb_nodes - 1) / ItemBits + 1;
+		for (int n = 0; n < nb_nodes; ++n) {
+			NumaNodeMask::ItemArray array(nb_items);
+			int item = n / ItemBits;
+			array[item] = 1UL << (n % ItemBits);
+			auto alloc = std::make_shared<NumaAllocator>(array);
+			m_numa_allocator.push_back(alloc);
+		}
+	}
+
+	Constructor m_const;
+	int m_nb_nodes;
+	AutoPtr<AutoPtr<T>, true> m_obj_ptr;
+	static std::vector<Allocator::Ref> m_numa_allocator;
+};
+
+template <typename T>
+std::vector<Allocator::Ref> PerNumaNode<T>::m_numa_allocator;
+
 
 class CPUAffinity 
 {
