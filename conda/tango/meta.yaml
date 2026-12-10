@@ -24,6 +24,7 @@ requirements:
   run:
     - lima-tango-server
     - lima-camera-slsdetector
+    - h5py
 
 about:
   home: https://github.com/esrf-bliss/Lima

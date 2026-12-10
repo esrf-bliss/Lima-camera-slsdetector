@@ -89,6 +89,8 @@ class SlsDetectorJungfrau(SlsDetector):
                     PyTango.DevFloat: 'float32',
                     PyTango.DevDouble: 'float64'}
 
+    LastFrame = 2**64 - 1
+
     def __init__(self,*args) :
         SlsDetector.__init__(self,*args)
 
@@ -236,14 +238,14 @@ class SlsDetectorJungfrau(SlsDetector):
     @Core.DEB_MEMBER_FUNCT
     def read_gain_map(self, attr):
         jungfrau = _SlsDetectorJungfrau
-        gain_data, adc_data, frame = jungfrau.readGainADCMaps(-1)
+        gain_data, adc_data, frame = jungfrau.readGainADCMaps(self.LastFrame)
         deb.Return("frame=%s, gain_data=%s" % (frame, gain_data))
         attr.set_value(gain_data.buffer)
 
     @Core.DEB_MEMBER_FUNCT
     def read_adc_map(self, attr):
         jungfrau = _SlsDetectorJungfrau
-        gain_data, adc_data, frame = jungfrau.readGainADCMaps(-1)
+        gain_data, adc_data, frame = jungfrau.readGainADCMaps(self.LastFrame)
         deb.Return("frame=%s, adc_data=%s" % (frame, adc_data))
         attr.set_value(adc_data.buffer)
 
@@ -253,7 +255,7 @@ class SlsDetectorJungfrau(SlsDetector):
         map_type_nb = self.__GainPedMapType[f'MAP{map_type}']
         if jungfrau.getGainPedMapType() != map_type_nb:
             raise ValueError('Invalid map_type %s' % map_type);
-        return jungfrau.readGainPedProcMap(-1)
+        return jungfrau.readGainPedProcMap(self.LastFrame)
 
     @Core.DEB_MEMBER_FUNCT
     def read_gain_ped_proc_map(self, attr, map_type):
@@ -261,7 +263,7 @@ class SlsDetectorJungfrau(SlsDetector):
             proc_data, frame = self.getGainPedProcMap(map_type)
             data = proc_data.buffer
         except:
-            data, frame = [], -1
+            data, frame = [], self.LastFrame
         deb.Return("frame=%s, data=%s" % (frame, data))
         attr.set_value(data)
 
@@ -276,12 +278,12 @@ class SlsDetectorJungfrau(SlsDetector):
 
     @Core.DEB_MEMBER_FUNCT
     def read_ave_map(self, attr):
-        ave_data, nb_frames, frame = self.readAveMap(-1)
+        ave_data, nb_frames, frame = self.readAveMap(self.LastFrame)
         attr.set_value(ave_data.buffer)
 
     @Core.DEB_MEMBER_FUNCT
     def read_ave_nb_frames(self, attr):
-        ave_data, nb_frames, frame = self.readAveMap(-1)
+        ave_data, nb_frames, frame = self.readAveMap(self.LastFrame)
         attr.set_value(nb_frames)
 
     @Core.DEB_MEMBER_FUNCT
