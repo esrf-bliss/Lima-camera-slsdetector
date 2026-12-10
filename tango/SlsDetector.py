@@ -179,7 +179,7 @@ class SlsDetector(PyTango.LatestDeviceImpl):
 
         nl = ['PixelDepth4', 'PixelDepth8', 'PixelDepth16', 'PixelDepth32']
         bdl = map(lambda x: getattr(SlsDetectorHw.PixelDepth, x), nl)
-        self.__PixelDepth = OrderedDict([(str(bd), int(bd)) for bd in bdl])
+        self.__PixelDepth = OrderedDict([(str(bd.value), bd) for bd in bdl])
 
         nl = ['Auto', 'Manual', 'Max']
         BufferMgr = SlsDetectorHw.BufferMgr
