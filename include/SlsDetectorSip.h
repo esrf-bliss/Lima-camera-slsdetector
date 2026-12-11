@@ -1,7 +1,7 @@
 //###########################################################################
 // This file is part of LImA, a Library for Image Acquisition
 //
-// Copyright (C) : 2009-2011
+// Copyright (C) : 2009-2026
 // European Synchrotron Radiation Facility
 // BP 220, Grenoble 38043
 // FRANCE
@@ -172,13 +172,13 @@ class SipType
 #define SipTypeIntImpl(T)						\
 	template <>							\
 	inline bool SipType<T>::CheckConvertToCpp::check()		\
-	{ return PyInt_Check(M_P); }					\
+	{ return PyLong_Check(M_P); }					\
 									\
 	template <>							\
 	inline void SipType<T>::ConvertToCpp::convert()			\
 	{								\
 		*m_sipIsErr = 0;					\
-		T v = static_cast<T>(PyInt_AS_LONG(M_P));		\
+		T v = static_cast<T>(PyLong_AsLong(M_P));		\
 		M_V = new T(v);						\
 	}								\
 									\
@@ -189,7 +189,7 @@ class SipType
 	template <>							\
 	inline void SipType<T>::ConvertFromCpp::convert()		\
 	{								\
-		M_P = PyInt_FromLong(*M_V);				\
+		M_P = PyLong_FromLong(*M_V);				\
 		if (!M_P)						\
 			throw exception();				\
 	}								\
@@ -390,7 +390,7 @@ class SipMap
 	{
 		bool ok = PyDict_Check(sipPy);
 		PyObject *key, *mval;
-		SIP_SSIZE_T pos = 0;
+		Py_ssize_t pos = 0;
 		while (ok && PyDict_Next(sipPy, &pos, &key, &mval)) {
 			try {
 				Sip_KeyType.checkConvertToCpp(key);
@@ -405,7 +405,7 @@ class SipMap
 	bool convertToCpp(MapType *sipCpp, PyObject *sipPy, int *sipIsErr)
 	{
 		PyObject *key, *mval;
-		SIP_SSIZE_T pos = 0;
+		Py_ssize_t pos = 0;
 		while (PyDict_Next(sipPy, &pos, &key, &mval)) {
 			try {
 				KeyToCpp kconv =

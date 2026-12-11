@@ -1,7 +1,7 @@
 ############################################################################
 # This file is part of LImA, a Library for Image Acquisition
 #
-# Copyright (C) : 2009-2011
+# Copyright (C) : 2009-2026
 # European Synchrotron Radiation Facility
 # BP 220, Grenoble 38043
 # FRANCE
@@ -49,9 +49,9 @@ from itertools import chain
 from multiprocessing import Process
 import re
 
-from Lima import Core
-from Lima import SlsDetector as SlsDetectorHw
-from Lima.Server.AttrHelper import get_attr_4u, get_attr_string_value_list
+from lima import core
+from lima import slsdetector as SlsDetectorHw
+from lima.server.AttrHelper import get_attr_4u, get_attr_string_value_list
 
 def NumAffinity(a):
     return int(a.getMask()) if type(a) is SlsDetectorHw.CPUAffinity else a
@@ -90,9 +90,9 @@ def to_bool(x, default_val=False):
 #    SlsDetector base device class
 #------------------------------------------------------------------
 
-class SlsDetector(PyTango.Device_4Impl):
+class SlsDetector(PyTango.LatestDeviceImpl):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaSlsDetector')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaSlsDetector')
 
     AttrNameRe = re.compile('_(?P<klass>[^_]+)__(?P<member>.+)')
 
@@ -103,7 +103,7 @@ class SlsDetector(PyTango.Device_4Impl):
     MilliVoltSuffix = '_mv'
 
     def __init__(self,*args) :
-        PyTango.Device_4Impl.__init__(self,*args)
+        PyTango.LatestDeviceImpl.__init__(self,*args)
         self.init_device()
 
 #------------------------------------------------------------------
@@ -115,7 +115,7 @@ class SlsDetector(PyTango.Device_4Impl):
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
         self.set_state(PyTango.DevState.ON)
         self.get_device_properties(self.get_device_class())
@@ -163,7 +163,7 @@ class SlsDetector(PyTango.Device_4Impl):
                     raise ValueError("buffer_packet_fifo_depth requires "
                                      "Manual ResizePolicy")
             deb.Always("Setting Manual buffer_resize_policy")
-            self.buffer.setResizePolicy(self.buffer.Manual)
+            self.buffer.setResizePolicy(self.buffer.ResizePolicy.Manual)
             deb.Always("Setting buffer_packet_fifo_depth: %s" %
                        packet_fifo_depth)
             self.buffer.setPacketFifoDepth(int(packet_fifo_depth))
@@ -175,17 +175,17 @@ class SlsDetector(PyTango.Device_4Impl):
 
     def init_list_attr(self):
         nl = ['GenericDet', 'EigerDet', 'JungfrauDet']
-        self.__Type = ConstListAttr(nl, namespc=SlsDetectorHw)
+        self.__Type = ConstListAttr(nl, namespc=SlsDetectorHw.Type)
 
         nl = ['PixelDepth4', 'PixelDepth8', 'PixelDepth16', 'PixelDepth32']
-        bdl = map(lambda x: getattr(SlsDetectorHw, x), nl)
-        self.__PixelDepth = OrderedDict([(str(bd), int(bd)) for bd in bdl])
+        bdl = map(lambda x: getattr(SlsDetectorHw.PixelDepth, x), nl)
+        self.__PixelDepth = OrderedDict([(str(bd.value), bd) for bd in bdl])
 
         nl = ['Auto', 'Manual', 'Max']
         BufferMgr = SlsDetectorHw.BufferMgr
-        self.__ResizePolicy = ConstListAttr(nl, namespc=BufferMgr)
+        self.__ResizePolicy = ConstListAttr(nl, namespc=BufferMgr.ResizePolicy)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_dac_temp_attr(self):
         nb_modules = self.cam.getNbDetModules()
         name_list, idx_list, milli_volt_list = self.model.getDACInfo()
@@ -226,7 +226,7 @@ class SlsDetector(PyTango.Device_4Impl):
             attr_data = PyTango.AttrData.from_dict(attr_data_dict)
             self.add_attribute(attr_data)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def perform_initial_acq(self, params):
         deb.Always("Performing initial setup acquisition: %s ..." % params)
         ct = _SlsDetectorControl
@@ -237,15 +237,15 @@ class SlsDetector(PyTango.Device_4Impl):
             eval('acq.%s(%s)' % (attr_name, v))
         ct.prepareAcq()
         ct.startAcq()
-        while ct.getStatus().AcquisitionStatus != Core.AcqReady:
+        while ct.getStatus().AcquisitionStatus != core.AcqStatus.AcqReady:
             time.sleep(0.1)
         deb.Always("Done!")
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
         return get_attr_string_value_list(self, attr_name)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getDevAttr(self, name, obj=None):
         m = self.attr_group_re.match(name)
         if m:
@@ -259,37 +259,37 @@ class SlsDetector(PyTango.Device_4Impl):
         obj = obj or self.cam
         return get_attr_4u(self, name, obj)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_config_fname(self, attr):
         deb.Return("config_fname=%s" % self.config_fname)
         attr.set_value(self.config_fname)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def putCmd(self, cmd):
         deb.Param("cmd=%s" % cmd)
         self.cam.putCmd(cmd);
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getCmd(self, cmd):
         deb.Param("cmd=%s" % cmd)
         resp = self.cam.getCmd(cmd);
         deb.Return("resp=%s" % resp)
         return resp
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_dac_name_list(self, attr):
         dac_name_list = [n for n, (i, m) in self.dac_attr_idx_list]
         deb.Return("dac_name_list=%s" % (dac_name_list,))
         attr.set_value(dac_name_list)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_dac_name_list_mv(self, attr):
         mv = self.MilliVoltSuffix
         dac_name_list = [n + mv for n, (i, m) in self.dac_attr_idx_list if m]
         deb.Return("dac_name_list=%s" % (dac_name_list,))
         attr.set_value(dac_name_list)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def get_dac_name_mv(self, dac_name):
         mv = self.MilliVoltSuffix
         is_mv = dac_name.endswith(mv)
@@ -297,24 +297,26 @@ class SlsDetector(PyTango.Device_4Impl):
             dac_name = dac_name[:-len(mv)]
         return dac_name, is_mv
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_dac(self, attr):
         dac_name, milli_volt = self.get_dac_name_mv(attr.get_name())
         deb.Param("dac_name=%s, milli_volt=%s" % (dac_name, milli_volt))
         idx, has_mv = dict(self.dac_attr_idx_list)[dac_name]
-        val_list = self.cam.getDACList(idx, milli_volt)
+        dac_idx = SlsDetectorHw.Defs.DACIndex(idx)
+        val_list = self.cam.getDACList(dac_idx, milli_volt)
         deb.Return("val_list=%s" % val_list)
         attr.set_value(val_list)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_dac(self, attr):
         dac_name, milli_volt = self.get_dac_name_mv(attr.get_name())
         idx, has_mv = dict(self.dac_attr_idx_list)[dac_name]
         deb.Param("dac_name=%s, milli_volt=%s" % (dac_name, milli_volt))
+        dac_idx = SlsDetectorHw.Defs.DACIndex(idx)
         for i, val in self.get_write_mod_idx_val_list(attr):
-            self.cam.setDAC(i, idx, val, milli_volt)
+            self.cam.setDAC(i, dac_idx, val, milli_volt)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def get_write_mod_idx_val_list(self, attr):
         attr_name = attr.get_name()
         val_list = attr.get_write_value()
@@ -334,28 +336,29 @@ class SlsDetector(PyTango.Device_4Impl):
             raise ValueError(msg)
         return [(i, val) for i, val in zip(mod_idx_list, val_list) if val >= 0]
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_temp_name_list(self, attr):
         temp_name_list = list(zip(*self.temp_attr_idx_list))[0]
         deb.Return("temp_name_list=%s" % (temp_name_list,))
         attr.set_value(temp_name_list)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_temp(self, attr):
         idx, factor, min_val = dict(self.temp_attr_idx_list)[attr.get_name()]
-        val_list = self.cam.getTempList(idx)
+        temp_idx = SlsDetectorHw.Defs.TempIndex(idx)
+        val_list = self.cam.getTempList(temp_idx)
         out_arr = np.array(val_list, 'float64') * factor + min_val
         deb.Return("out_arr=%s" % out_arr)
         attr.set_value(out_arr)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_max_frame_rate(self, attr):
         time_ranges = self.model.getTimeRanges()
         max_frame_rate = 1 / time_ranges.min_frame_period / 1e3;
         deb.Return("max_frame_rate=%s" % max_frame_rate)
         attr.set_value(max_frame_rate)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getStats(self, recv_idx_stats_name):
         recv_idx_str, stats_name = recv_idx_stats_name.split(':')
         recv_idx = int(recv_idx_str)
@@ -366,7 +369,7 @@ class SlsDetector(PyTango.Device_4Impl):
         deb.Return("stat_data=%s" % stat_data)
         return stat_data
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getStatsHistogram(self, recv_idx_stats_name):
         recv_idx_str, stats_name = recv_idx_stats_name.split(':')
         recv_idx = int(recv_idx_str)
@@ -377,7 +380,7 @@ class SlsDetector(PyTango.Device_4Impl):
         deb.Return("stat_data=%s" % stat_data)
         return stat_data
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getPixelDepthCPUAffinityMapFromString(self, aff_str):
         deb.Trace("aff_str=\"%s\"" % aff_str)
         CPUAffinity = SlsDetectorHw.CPUAffinity
@@ -446,7 +449,7 @@ class SlsDetector(PyTango.Device_4Impl):
             aff_map[pixel_depth] = global_aff
         return aff_map
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getStringFromPixelDepthCPUAffinityMap(self, aff_map, use_cpu=True):
         pixel_depth_aff_list = []
         def cpu_str(a):
@@ -495,7 +498,7 @@ class SlsDetector(PyTango.Device_4Impl):
             pixel_depth_aff_list.append('%d: %s' % (pixel_depth, aff_str))
         return '{%s}' % ', '.join(pixel_depth_aff_list)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def expandPixelDepthRefs(self, aff_map):
         for k, v in aff_map.items():
             if type(v) != str:
@@ -512,13 +515,13 @@ class SlsDetector(PyTango.Device_4Impl):
                 raise ValueError('Invalid reference to pixel depth %d' % o)
             aff_map[k] = v
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def printPixelDepthCPUAffinityMap(self, aff_map):
         for pixel_depth, global_aff in sorted(aff_map.items()):
             deb.Always('PixelDepth: %d' % pixel_depth)
             self.printGlobalAffinity(global_aff)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def printGlobalAffinity(self, global_aff):
         def A(x):
             return hex(NumAffinity(x))
@@ -544,14 +547,14 @@ class SlsDetector(PyTango.Device_4Impl):
             s = "RxNetDev=%s" % (global_aff.rx_netdev,)
             deb.Always('  ' + s)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_pixel_depth_cpu_affinity_map(self, attr):
         aff_map = self.cam.getPixelDepthCPUAffinityMap()
         aff_str = self.getStringFromPixelDepthCPUAffinityMap(aff_map)
         deb.Return("aff_str=%s" % aff_str)
         attr.set_value(aff_str)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_pixel_depth_cpu_affinity_map(self, attr):
         aff_str = attr.get_write_value()
         deb.Param("aff_str=%s" % aff_str)
@@ -559,12 +562,12 @@ class SlsDetector(PyTango.Device_4Impl):
         self.printPixelDepthCPUAffinityMap(aff_map)
         self.cam.setPixelDepthCPUAffinityMap(aff_map)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def clearAllBuffers(self):
         buffer = self.cam.getBuffer()
         buffer.clearAllBuffers()
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def releaseBuffers(self):
         buffer = self.cam.getBuffer()
         buffer.releaseBuffers()

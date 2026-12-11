@@ -1,7 +1,7 @@
 ############################################################################
 # This file is part of LImA, a Library for Image Acquisition
 #
-# Copyright (C) : 2009-2011
+# Copyright (C) : 2009-2026
 # European Synchrotron Radiation Facility
 # BP 220, Grenoble 38043
 # FRANCE
@@ -49,7 +49,7 @@ from threading import Thread
 
 class SlsDetectorJungfrau(SlsDetector):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaSlsDetectorJungfrau')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaSlsDetectorJungfrau')
 
 
 #------------------------------------------------------------------
@@ -103,7 +103,7 @@ class SlsDetectorJungfrau(SlsDetector):
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
         SlsDetector.init_device(self)
         try:
@@ -125,14 +125,14 @@ class SlsDetectorJungfrau(SlsDetector):
 
         nl = ['Dynamic', 'ForceSwitchG1', 'ForceSwitchG2',
               'FixG1', 'FixG2', 'FixG0']
-        self.__GainMode = ConstListAttr(nl)
+        self.__GainMode = ConstListAttr(nl, namespc=SlsDetectorHw.Defs.GainMode)
 
         nl = ['Map16', 'Map32']
-        klass = SlsDetectorHw.Jungfrau.GainPed
+        klass = SlsDetectorHw.Jungfrau.GainPed.MapType
         self.__GainPedMapType = ConstListAttr(nl, namespc=klass)
 
         nl = ['Raw', 'GainPedCorr']
-        klass = SlsDetectorHw.Jungfrau
+        klass = SlsDetectorHw.Jungfrau.ImgSrc
         self.__ImgSrc = ConstListAttr(nl, namespc=klass)
 
     def __getattr__(self, name):
@@ -151,7 +151,7 @@ class SlsDetectorJungfrau(SlsDetector):
                 obj = self.model
         return self.getDevAttr(name, obj)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def loadCalibFile(self, calib_file):
         deb.Param("calib_file=%s" % calib_file)
         import h5py as h5
@@ -193,7 +193,7 @@ class SlsDetectorJungfrau(SlsDetector):
                     self.setGainPedCalibMap('gain', i, gd)
                     prev_ave = gd_ave
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def loadPedestalFile(self, ped_file):
         deb.Param("ped_file=%s" % ped_file)
         import h5py as h5
@@ -222,12 +222,12 @@ class SlsDetectorJungfrau(SlsDetector):
                     self.setGainPedCalibMap('ped', i, pd)
             deb.Always("Pedestals updated!")
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_det_map(self, attr):
         det_map = self.model.getDetMap();
         attr.set_value(det_map.buffer)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getFrameSize(self):
         raw = self.cam.getRawMode()
         size = self.cam.getFrameDim(raw).getSize()
@@ -235,21 +235,21 @@ class SlsDetectorJungfrau(SlsDetector):
         deb.Return('width=%d, height=%d' % res)
         return res
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_gain_map(self, attr):
         jungfrau = _SlsDetectorJungfrau
         gain_data, adc_data, frame = jungfrau.readGainADCMaps(self.LastFrame)
         deb.Return("frame=%s, gain_data=%s" % (frame, gain_data))
         attr.set_value(gain_data.buffer)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_adc_map(self, attr):
         jungfrau = _SlsDetectorJungfrau
         gain_data, adc_data, frame = jungfrau.readGainADCMaps(self.LastFrame)
         deb.Return("frame=%s, adc_data=%s" % (frame, adc_data))
         attr.set_value(adc_data.buffer)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getGainPedProcMap(self, map_type):
         jungfrau = _SlsDetectorJungfrau
         map_type_nb = self.__GainPedMapType[f'MAP{map_type}']
@@ -257,7 +257,7 @@ class SlsDetectorJungfrau(SlsDetector):
             raise ValueError('Invalid map_type %s' % map_type);
         return jungfrau.readGainPedProcMap(self.LastFrame)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_gain_ped_proc_map(self, attr, map_type):
         try:
             proc_data, frame = self.getGainPedProcMap(map_type)
@@ -267,7 +267,7 @@ class SlsDetectorJungfrau(SlsDetector):
         deb.Return("frame=%s, data=%s" % (frame, data))
         attr.set_value(data)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def readAveMap(self, req_frame):
         deb.Param("req_frame=%s" % req_frame)
         jungfrau = _SlsDetectorJungfrau
@@ -276,22 +276,22 @@ class SlsDetectorJungfrau(SlsDetector):
                                                             ave_data))
         return ave_data, nb_frames, frame
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_ave_map(self, attr):
         ave_data, nb_frames, frame = self.readAveMap(self.LastFrame)
         attr.set_value(ave_data.buffer)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_ave_nb_frames(self, attr):
         ave_data, nb_frames, frame = self.readAveMap(self.LastFrame)
         attr.set_value(nb_frames)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_gain_ped_calib_map(self, attr, map_select, gain):
         d = attr.get_write_value()
         self.setGainPedCalibMap(map_select, gain, d)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def setGainPedCalibMap(self, map_select, gain, d):
         attr_name = "%s_%d" % (map_select, gain)
         deb.Param("%s=%s" % (attr_name, d))
@@ -304,12 +304,12 @@ class SlsDetectorJungfrau(SlsDetector):
         deb.Trace("%s=%s" % (attr_name, getattr(c, l_name)[gain].buffer))
         jungfrau.setGainPedCalib(c)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_gain_ped_calib_map(self, attr, map_select, gain):
         d = self.getGainPedCalibMap(map_select, gain)
         attr.set_value(d.buffer)
         
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getGainPedCalibMap(self, map_select, gain):
         jungfrau = _SlsDetectorJungfrau
         c = jungfrau.getGainPedCalib()
@@ -317,29 +317,29 @@ class SlsDetectorJungfrau(SlsDetector):
         deb.Return("%s_%d=%s" % (map_select, gain, d))
         return d
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def setSettings(self, settings):
         deb.Param('settings=%s' % settings)
         self.putCmd('settings ' + settings)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getSettings(self):
         settings = self.getCmd('settings')
         deb.Return('settings=%s' % settings)
         return settings
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_storage_cell_mode_active(self, attr):
         active = attr.get_write_value()
         if active != self.getStorageCellModeActive():
             self.setStorageCellModeActive(active)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def read_storage_cell_mode_active(self, attr):
         active = self.getStorageCellModeActive()
         attr.set_value(active)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def setStorageCellModeActive(self, active):
         deb.Param('active=%s' % active)
         jungfrau = _SlsDetectorJungfrau
@@ -355,7 +355,7 @@ class SlsDetectorJungfrau(SlsDetector):
         if calib_file:
             self.loadCalibFile(calib_file)
     
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getStorageCellModeActive(self):
         jungfrau = _SlsDetectorJungfrau
         nb_sc = jungfrau.getNbAdditionalStorageCells() + 1
@@ -364,7 +364,7 @@ class SlsDetectorJungfrau(SlsDetector):
         deb.Return('active=%s' % active)
         return active
     
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getStorageCellModeCalibFile(self, active):
         deb.Param('active=%s' % active)
         calib_file_attr = ('det_asm_calib_file_sc'
@@ -375,7 +375,7 @@ class SlsDetectorJungfrau(SlsDetector):
         deb.Return('calib_file=%s' % calib_file)
         return calib_file
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_nb_additional_storage_cells(self, attr):
         jungfrau = _SlsDetectorJungfrau
         add_sc = attr.get_write_value()
@@ -391,7 +391,7 @@ class SlsDetectorJungfrau(SlsDetector):
         if not self.getStorageCellModeActive():
             self.setStorageCellModeActive(False)
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def write_storage_cell_start(self, attr):
         jungfrau = _SlsDetectorJungfrau
         start_sc = attr.get_write_value()
@@ -575,21 +575,21 @@ def get_control(config_fname, detector_id=0, **keys) :
 
     _HwInter = SlsDetectorHw.Interface(_Cam)
 
-    if det_type != SlsDetectorHw.JungfrauDet:
+    if det_type != SlsDetectorHw.Type.JungfrauDet:
         raise ValueError("Bad detector type: %s" % det_type)
 
     _SlsDetectorJungfrau = SlsDetectorHw.Jungfrau(_Cam)
     _Reconstruction = _SlsDetectorJungfrau.getReconstruction();
     _HwInter.setReconstruction(_Reconstruction)
 
-    _Control = Core.CtControl(_HwInter)
+    _Control = core.CtControl(_HwInter)
 
     _ImgProc = _SlsDetectorJungfrau.createImgProcTask()
     if _ImgProc:
         ext_op_mgr = _Control.externalOperation()
         alias = 'SlsDetectorImgProc'
         stage_level = 10
-        soft_op = ext_op_mgr.addOp(Core.USER_SINK_TASK, alias, stage_level)
+        soft_op = ext_op_mgr.addOp(core.SoftOpId.USER_SINK_TASK, alias, stage_level)
         soft_op.setSinkTask(_ImgProc)
 
     set_slsdetector_objs(_Cam, _HwInter, _Control)

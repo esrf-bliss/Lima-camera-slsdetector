@@ -18,20 +18,21 @@ build:
 requirements:
   host:
     - python {{ python }}
-    - sip >=4.19.20* # API v12.7
-    - lima-core 1.10.*
+    - lima-sip6 13
+    - lima-core 1.11*
     - libnuma
     - libpng
     - zeromq
     - rapidjson
+    - libbsd
   build:
     - git
     - cmake
     - ninja
-    - {{ compiler('cxx') }}
+    - gxx_linux-64 13.2.0  
   run:
     - python {{ python }}
-    - {{ pin_compatible('sip', min_pin='x.x.x', max_pin='x') }}
+    - {{ pin_compatible('lima-sip6', min_pin='x.x.x', max_pin='x') }}
     - libnuma
     - libpng
     - zeromq
@@ -41,7 +42,7 @@ test:
   requires:
     - cmake
   imports:
-    - Lima.SlsDetector
+    - lima.slsdetector
   commands:
     - cmake --version
     - ctest --version
