@@ -24,6 +24,7 @@ requirements:
     - libpng
     - zeromq
     - rapidjson
+    - libbsd
   build:
     - git
     - cmake
