@@ -302,7 +302,8 @@ class SlsDetector(PyTango.LatestDeviceImpl):
         dac_name, milli_volt = self.get_dac_name_mv(attr.get_name())
         deb.Param("dac_name=%s, milli_volt=%s" % (dac_name, milli_volt))
         idx, has_mv = dict(self.dac_attr_idx_list)[dac_name]
-        val_list = self.cam.getDACList(idx, milli_volt)
+        dac_idx = SlsDetectorHw.Defs.DACIndex(idx)
+        val_list = self.cam.getDACList(dac_idx, milli_volt)
         deb.Return("val_list=%s" % val_list)
         attr.set_value(val_list)
 
@@ -311,8 +312,9 @@ class SlsDetector(PyTango.LatestDeviceImpl):
         dac_name, milli_volt = self.get_dac_name_mv(attr.get_name())
         idx, has_mv = dict(self.dac_attr_idx_list)[dac_name]
         deb.Param("dac_name=%s, milli_volt=%s" % (dac_name, milli_volt))
+        dac_idx = SlsDetectorHw.Defs.DACIndex(idx)
         for i, val in self.get_write_mod_idx_val_list(attr):
-            self.cam.setDAC(i, idx, val, milli_volt)
+            self.cam.setDAC(i, dac_idx, val, milli_volt)
 
     @core.DEB_MEMBER_FUNCT
     def get_write_mod_idx_val_list(self, attr):
@@ -343,7 +345,8 @@ class SlsDetector(PyTango.LatestDeviceImpl):
     @core.DEB_MEMBER_FUNCT
     def read_temp(self, attr):
         idx, factor, min_val = dict(self.temp_attr_idx_list)[attr.get_name()]
-        val_list = self.cam.getTempList(idx)
+        temp_idx = SlsDetectorHw.Defs.TempIndex(idx)
+        val_list = self.cam.getTempList(temp_idx)
         out_arr = np.array(val_list, 'float64') * factor + min_val
         deb.Return("out_arr=%s" % out_arr)
         attr.set_value(out_arr)
