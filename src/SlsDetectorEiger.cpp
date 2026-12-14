@@ -702,16 +702,6 @@ void Eiger::prepareAcq()
 		(*cit)->prepareAcq();
 }
 
-void Eiger::startAcq()
-{
-	DEB_MEMBER_FUNCT();
-}
-
-void Eiger::stopAcq()
-{
-	DEB_MEMBER_FUNCT();
-}
-
 void Eiger::onProcessingFinished()
 {
 	DEB_MEMBER_FUNCT();

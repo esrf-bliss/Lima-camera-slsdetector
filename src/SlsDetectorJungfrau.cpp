@@ -1234,16 +1234,6 @@ void Jungfrau::prepareAcq()
 	m_gain_ped_proc_time_stat.reset();
 }
 
-void Jungfrau::startAcq()
-{
-	DEB_MEMBER_FUNCT();
-}
-
-void Jungfrau::stopAcq()
-{
-	DEB_MEMBER_FUNCT();
-}
-
 void Jungfrau::onProcessingFinished()
 {
 	DEB_MEMBER_FUNCT();
