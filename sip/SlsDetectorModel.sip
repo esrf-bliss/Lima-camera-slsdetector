@@ -82,8 +82,6 @@ protected:
 	bool checkSettings(SlsDetector::Defs::Settings settings) = 0;
 
 	virtual void prepareAcq() = 0;
-	virtual void startAcq() = 0;
-	virtual void stopAcq() = 0;
 
 	virtual void onProcessingFinished() = 0;
 };

@@ -120,8 +120,6 @@ class Eiger : public Model
 	virtual bool checkSettings(Settings settings);
 
 	virtual void prepareAcq();
-	virtual void startAcq();
-	virtual void stopAcq();
 
 	virtual void onProcessingFinished();
 

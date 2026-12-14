@@ -442,8 +442,6 @@ void Camera::AcqThread::startAcq()
 	sls::Detector *det = m_cam->m_det;
 	DEB_TRACE() << "calling startReceiver";
 	det->startReceiver();
-	DEB_TRACE() << "calling Model::startAcq";
-	m_cam->m_model->startAcq();
 	DEB_TRACE() << "calling startDetector";
 	det->startDetector();
 }
@@ -502,8 +500,6 @@ void Camera::AcqThread::stopAcq()
 	}
 	DEB_TRACE() << "calling stopReceiver";
 	det->stopReceiver();
-	DEB_TRACE() << "calling Model::stopAcq";
-	m_cam->m_model->stopAcq();
 }
 
 Camera::Camera(string config_fname, int det_id) 
